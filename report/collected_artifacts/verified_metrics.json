@@ -1,0 +1,49 @@
+{
+  "zips_in_data_zips": [
+    "benchmark_run01-20261226T191359Z-1-001.zip",
+    "development_final_dev_60_20261226T185736608075Z.zip",
+    "development_final_dev_60_20261226T195455824145Z_llm_judge.zip",
+    "testing_20261226_145840_322133_complete.zip",
+    "testing_20261226_170744_904771_complete.zip"
+  ],
+  "figures": {
+    "fig_stage2_exp1a_ur100_loss.png": "report\\figures\\fig_stage2_exp1a_ur100_loss.png",
+    "fig_stage2_exp1b_ur75_loss.png": "report\\figures\\fig_stage2_exp1b_ur75_loss.png",
+    "fig_stage2_exp1c_ur50_loss.png": "report\\figures\\fig_stage2_exp1c_ur50_loss.png",
+    "fig_stage2_exp1_ratio_tradeoff.png": "report\\figures\\fig_stage2_exp1_ratio_tradeoff.png",
+    "fig_stage2_main_cpt_50m_loss.png": "report\\figures\\fig_stage2_main_cpt_50m_loss.png",
+    "fig_stage3_v2_cpt_sft_loss.png": "report\\figures\\fig_stage3_v2_cpt_sft_loss.png",
+    "fig_stage3_v2_direct_sft_loss.png": "report\\figures\\fig_stage3_v2_direct_sft_loss.png",
+    "fig_stage4_dev60_tasks.png": "report\\figures\\fig_stage4_dev60_tasks.png",
+    "fig_stage4_prefix_benchmark300_tasks.png": "report\\figures\\fig_stage4_prefix_benchmark300_tasks.png",
+    "fig_stage1_data_overview.png": "report\\figures\\fig_stage1_data_overview.png",
+    "fig_bugfix_before_after.png": "report\\figures\\fig_bugfix_before_after.png",
+    "fig_stage4_rubric_and_lang.png": "report\\figures\\fig_stage4_rubric_and_lang.png"
+  },
+  "bootstrap_95ci": {
+    "qalam_vs_instruct": {
+      "mean_diff": 0.6333,
+      "ci95_low": 0.3708,
+      "ci95_high": 0.9042,
+      "wins": 39,
+      "ties": 12,
+      "losses": 9
+    },
+    "qalam_vs_base": {
+      "mean_diff": 1.575,
+      "ci95_low": 1.2833,
+      "ci95_high": 1.8625,
+      "wins": 52,
+      "ties": 5,
+      "losses": 3
+    },
+    "qalam_vs_direct_sft": {
+      "mean_diff": -0.1333,
+      "ci95_low": -0.3542,
+      "ci95_high": 0.075,
+      "wins": 20,
+      "ties": 17,
+      "losses": 23
+    }
+  }
+}

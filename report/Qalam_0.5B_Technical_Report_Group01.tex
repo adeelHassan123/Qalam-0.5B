@@ -1,0 +1,310 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.76in]{geometry}
+\usepackage{mathptmx} % Times New Roman throughout
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usepackage{eso-pic}
+
+\definecolor{hdrgray}{HTML}{EEEEEE}
+\definecolor{hlgray}{HTML}{F4F4F4}
+\definecolor{bordergray}{HTML}{444444}
+
+% Exact heading sizes: 14 pt main headings, 12 pt subheadings, 11 pt body/captions/refs
+\titleformat{\section}{\fontsize{14}{17}\selectfont\bfseries}{\thesection.}{0.5em}{}[\vspace{1pt}\titlerule]
+\titleformat{\subsection}{\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\captionsetup{font={normalsize,it},labelfont={normalsize,bf}}
+\setlist[itemize]{leftmargin=1.5em,itemsep=3pt,topsep=3pt}
+
+% Crisp black/grey border around every page
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[color=bordergray,line width=0.95pt]
+      ([xshift=0.42in,yshift=-0.36in]current page.north west)
+      rectangle
+      ([xshift=-0.42in,yshift=0.36in]current page.south east);
+  \end{tikzpicture}%
+}
+
+% Page numbers on pages 2+ ("Page X of Y")
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\fontsize{10}{12}\selectfont\color{bordergray} Page \thepage\ of \pageref{LastPage}}
+
+\begin{document}
+
+% ==================== PAGE 1: COVER & PROJECT INFO ====================
+\thispagestyle{empty}
+\begin{center}
+  {\fontsize{10}{12}\selectfont\textsc{School of Electrical Engineering and Computer Science (SEECS), NUST}}\\[4pt]
+  {\fontsize{17}{20}\selectfont\textbf{Large Language Models -- Group 01}}\\[4pt]
+  {\fontsize{14.5}{18}\selectfont\textbf{Project Technical Report: Qalam-0.5B}}\\[5pt]
+  {\fontsize{10.5}{13}\selectfont Building a Bilingual (Urdu--English) Compact Language Model via Continual Pre-Training and Instruction Tuning}\\[8pt]
+  \rule{\linewidth}{1.3pt}\\[2pt]
+  \rule{\linewidth}{0.4pt}\\[10pt]
+\end{center}
+
+\noindent
+\fontsize{9.5}{12}\selectfont
+\begin{tabularx}{\linewidth}{|X|X|X|}
+\hline
+\rowcolor{hlgray}
+\textbf{Course:} Large Language Models & \textbf{Instructor:} Ma'am Naima Altaf & \textbf{Date:} 27 December 2026 \\
+\hline
+\rowcolor{hlgray}
+\textbf{Base Model:} Qwen/Qwen2.5-0.5B (494M) & \textbf{Department:} SEECS, NUST & \textbf{Group:} Group 01 \\
+\hline
+\end{tabularx}
+
+\vspace{9pt}
+\noindent{\fontsize{12}{15}\selectfont\textbf{Team Members and Contributions}}\\[4pt]
+\fontsize{8.5}{11}\selectfont
+\begin{tabularx}{\linewidth}{|c|l|c|X|}
+\hline
+\rowcolor{hdrgray}
+\textbf{\#} & \textbf{Name} & \textbf{CMS ID} & \textbf{Contribution} \\
+\hline
+1 & \textbf{Furqan Ahmed Basra} & 462974 & Project coordination, diagnosing and fixing the Stage 3 stop-token bug (\emph{--train-chat-tokens}), executing Stage 4 LLM-as-a-Judge evaluation, publishing models to Hugging Face, building the Gradio bilingual demo, and compiling the report. \\
+\hline
+2 & \textbf{Adeel Hassan} & 468032 & Auditing and cleaning the Urdu text corpus, streaming the FineWeb-Edu English replay buffer, constructing exact-token CPT mixes (Experiment 1 and 50M main mix), and running Stage 2 training. \\
+\hline
+3 & \textbf{Abdullah Asim} & 455340 & Analyzing the Stage 2 Urdu/English mixing-ratio trade-off (Q1), measuring held-out Urdu and English perplexity, filtering the bilingual ChatML SFT dataset, and verifying Stage 3 runs. \\
+\hline
+4 & \textbf{Abdul Mueed Waheed} & 465494 & Authoring and verifying the 60 bilingual Stage 4 prompts, running contamination checks, analyzing failure cases and bootstrap confidence intervals (Q2), and reviewing project documentation. \\
+\hline
+\end{tabularx}
+
+\vspace{10pt}
+\noindent{\fontsize{12}{15}\selectfont\textbf{All Project Links and Hosted Deliverables}}\\[4pt]
+\begin{tabularx}{\linewidth}{|l|l|X|}
+\hline
+\rowcolor{hdrgray}
+\textbf{Category} & \textbf{Description} & \textbf{URL / Repository Path} \\
+\hline
+\textbf{GitHub Repo} & Complete source code, notebooks, and demo & \url{https://github.com/furqanahmadbasra/llm_project_sem7} \\
+\hline
+\rowcolor{hlgray}
+\textbf{Main Model} & Hugging Face: merged Qalam-0.5B (CPT + SFT) & \url{https://huggingface.co/furqanahmadbasra/qalam-0.5b-sft} \\
+\hline
+\textbf{CPT Model} & Hugging Face: Stage 2 CPT (50M, 75/25) & \url{https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt} \\
+\hline
+\textbf{Direct SFT} & Hugging Face: Experiment 2 baseline (No CPT) & \url{https://huggingface.co/furqanahmadbasra/qalam-0.5b-direct-sft} \\
+\hline
+\textbf{Live Demo} & Gradio bilingual app (local CPU + Colab T4) & app/demo.py \& notebooks/05\_live\_demo\_colab.ipynb \\
+\hline
+\textbf{Notebooks} & Executed Colab runs (Stages 2, 3, and 4) & notebooks/02\_cpt\_training\_colab.ipynb, 03\_sft\_training\_colab.ipynb, 04\_evaluation\_colab.ipynb \\
+\hline
+\textbf{Saved Results} & Archived logs, judge CSVs, and figures & notebooks/runned\_stages\_all/ \& outputs/metrics/ \\
+\hline
+\end{tabularx}
+\normalsize
+
+\newpage
+
+% ==================== PAGE 2+: MAIN REPORT ====================
+\begin{center}
+  {\fontsize{15.5}{19}\selectfont\textbf{Building a Bilingual (Urdu--English) Compact Language Model via Continual Pre-Training and Instruction Tuning}}
+\end{center}
+
+\subsection*{Abstract}
+Compact language models with fewer than one billion parameters can run directly on a standard laptop, yet they typically perform poorly in Urdu. Even the official instruction-tuned \textbf{Qwen2.5-0.5B-Instruct} model often switches into English or Persian when prompted in Urdu. In this project, we adapted the raw base model \textbf{Qwen/Qwen2.5-0.5B} (494M parameters) into \textbf{Qalam-0.5B}, a bilingual Urdu--English assistant, through a two-stage pipeline: Continual Pre-Training (CPT) to build strong Urdu language modeling without losing English capability, followed by Supervised Fine-Tuning (SFT) to teach conversational instruction following in both languages.
+
+Controlled 15M-token mixing experiments showed that a \textbf{75\% Urdu / 25\% English} ratio captured nearly all pure-Urdu perplexity gains with negligible English drift (+0.06\%). Scaling that mix to 50M tokens lowered held-out Urdu perplexity by \textbf{65.0\%} (12.602 to 4.412) while keeping English change to +1.85\%. During Stage 3, we identified and resolved a base-model ChatML stop-token defect by unfreezing just two embedding rows (1,792 weights), reducing stray turn-ending artifacts from 68\% to \textbf{0\%} and raising clean stops to 98.3\%. On a contamination-checked 60-prompt bilingual benchmark graded by \emph{openai/gpt-oss-120b}, Qalam-0.5B scored \textbf{3.396 out of 5}, outperforming official Qwen2.5-0.5B-Instruct (2.763; 39 wins to 9 losses; 95\% CI [+0.371, +0.904]) while preserving English quality (4.117 vs.\ 4.083). Compared with a Direct SFT baseline (3.529; statistically tied overall), Qalam-0.5B achieved 45.0\% lower Urdu perplexity and ranked first among all four models on Translation (3.075). All three merged models are publicly hosted on Hugging Face alongside an interactive Gradio demo.
+
+\section{Project Goal and Pipeline Overview}
+The central objective of this project was to convert a small, general-purpose base model (\emph{Qwen/Qwen2.5-0.5B}) into a dependable Urdu--English assistant while systematically investigating two core research questions:
+\begin{itemize}
+  \item \textbf{Research Question 1 (Q1):} During continual pre-training, does increasing the proportion of Urdu data improve Urdu fluency at the expense of English performance?
+  \item \textbf{Research Question 2 (Q2):} Does continual pre-training followed by instruction tuning (\textbf{CPT + SFT}) yield a stronger bilingual assistant than applying instruction tuning directly to the base model (\textbf{Direct SFT})?
+\end{itemize}
+To answer both questions rigorously, we structured the project into four connected stages: Stage 1 data curation and exact-token mixing, Stage 2 CPT ablations and 50M-token scaling, Stage 3 SFT and stop-token repair, and Stage 4 bilingual evaluation, failure analysis, and deployment.
+
+\section{Stage 1: Data Curation and Preparation}
+We started from our Assignment 1 Urdu splits (1,912 MB of training data) and audited them using Qwen2.5's native 151,665-token vocabulary. Because Urdu averages \textbf{3.12 Qwen2.5 tokens per word} compared with roughly 1.32 in English, every language mix was built by \emph{exact token count}. Our normalization script (\emph{src/preprocess/normalize.py}) stripped residual HTML tags, control characters, fragments under 150 characters, and Wikipedia city stubs while preserving ZWNJ characters needed for Nastaliq shaping.
+
+To prevent English forgetting, we streamed educational English text from \emph{HuggingFaceFW/fineweb-edu} into a 25M-token replay pool and a separate 500K-token validation split. Using seed 42, we constructed three matched 15M-token mixes (100/0, 75/25, 50/50) and one 50M-token main mix (75/25). For Stage 3 SFT, we combined 15,000 filtered Urdu conversations from \emph{large-traversaal/urdu-instruct} with 15,000 English pairs from \emph{yahma/alpaca-cleaned}, formatted them in ChatML, and split them 95/5 (28,500 train / 1,500 val). Table 1 and Figure 1 summarize these datasets.
+
+\begin{table}[h]
+\centering
+\caption{Summary of curated Stage 1 datasets for CPT ablations, Main CPT, and bilingual SFT (seed = 42).}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\rowcolor{hdrgray} \textbf{Dataset File} & \textbf{Purpose} & \textbf{Docs / Rows} & \textbf{Exact Tokens} & \textbf{UR / EN Share} \\
+\midrule
+val\_ur.jsonl / test\_ur.jsonl & Held-out Urdu Val \& Test PPL & 558 / 514 docs & 503,264 / 500,352 & 100\% / 0\% \\
+val\_en.jsonl & Held-out English Val PPL & 591 docs & 500,143 & 0\% / 100\% \\
+exp1\_ur100\_en0\_15m & Exp 1A (Pure Urdu, no replay) & 16,066 UR / 0 EN & 15,004,083 & 100.0\% / 0.0\% \\
+exp1\_ur75\_en25\_15m & Exp 1B (75/25 replay test) & 12,080 UR / 4,039 EN & 15,000,470 & 75.0\% / 25.0\% \\
+exp1\_ur50\_en50\_15m & Exp 1C (50/50 replay test) & 7,974 UR / 8,406 EN & 15,000,875 & 50.0\% / 50.0\% \\
+\rowcolor{hlgray} \textbf{cpt\_main\_ur75\_en25\_50m} & \textbf{Main CPT training corpus} & \textbf{39,717 UR / 14,055 EN} & \textbf{50,006,494} & \textbf{75.0\% / 25.0\%} \\
+sft\_train / sft\_val & Bilingual ChatML SFT & 28,500 / 1,500 rows & 5.05M / 264K & 50.0\% / 50.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures_color/fig1_stage1_data.png}
+\caption{Stage 1 data composition: exact Qwen2.5 token budgets across the four CPT mixes (left) and task distribution across the 15,000 filtered Urdu SFT conversations (right).}
+\end{figure}
+
+\section{Stage 2: Continual Pre-Training (CPT) and Research Question 1}
+Stage 2 adapted base \emph{Qwen/Qwen2.5-0.5B} on packed 1,024-token sequences using LoRA ($r=32, \alpha=64$, dropout 0.05) across all seven linear projections (17.60M trainable parameters, 3.44\% of the model), effective batch size 32, peak learning rate $2\times 10^{-4}$, cosine decay with 5\% warmup, weight decay 0.01, and seed 42. All three Q1 mixes ran for 458 steps (15M tokens); Main CPT scaled the winning 75/25 mix to 1,526 steps (50M tokens, 151.2 minutes on Colab L4). Figure 2 compares the Colab loss curves for 100/0 and 75/25.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures_color/fig2_cpt_loss_panels.png}
+\caption{Actual Stage 2 training and validation loss curves recorded in Colab: Exp 1A (100/0, left) shows rising English validation loss, whereas Main CPT (75/25, 50M tokens, right) keeps English validation loss flat.}
+\end{figure}
+
+\subsection{Answer to Q1: Does More Urdu Data Hurt English?}
+\textbf{Yes, when English replay is removed entirely.} As reported in Table 2 and Figure 3, held-out Urdu validation perplexity fell monotonically across 50/50 (5.934), 75/25 (5.591), and 100/0 (5.347), while dropping English replay at 100/0 increased English perplexity by \textbf{+8.73\%} (13.453 to 14.627). The 75/25 mix preserved English (+0.06\% at 15M) and scaled to 50M tokens at \textbf{4.412 Urdu Val PPL ($-65.0\%$)} and \textbf{4.482 Urdu Test PPL ($-63.3\%$)} with only +1.85\% English drift.
+
+\begin{table}[h]
+\centering
+\caption{Stage 2 held-out perplexity across Base, Instruct, matched 15M-token mixes, and the 50M-token Main CPT model (lower is better).}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\rowcolor{hdrgray} \textbf{Model / Run} & \textbf{Tokens} & \textbf{Steps} & \textbf{UR Val PPL} & \textbf{UR Test PPL} & \textbf{EN Val PPL} & \textbf{$\Delta$UR / $\Delta$EN} \\
+\midrule
+Qwen2.5-0.5B (Base) & 0 & -- & 12.602 & 12.202 & 13.453 & 0.0\% / 0.0\% \\
+Qwen2.5-0.5B-Instruct & 0 & -- & 13.655 & 13.191 & 14.513 & +8.4\% / +7.9\% \\
+Exp 1C (50/50) & 15M & 458 & 5.934 & 5.964 & 13.342 & $-52.9\%$ / $-0.8\%$ \\
+Exp 1B (75/25) & 15M & 458 & 5.591 & 5.630 & 13.461 & $-55.6\%$ / +0.1\% \\
+Exp 1A (100/0) & 15M & 458 & 5.347 & 5.382 & 14.627 & $-57.6\%$ / +8.7\% \\
+\rowcolor{hlgray} \textbf{Main CPT (75/25)} & \textbf{50M} & \textbf{1,526} & \textbf{4.412} & \textbf{4.482} & \textbf{13.702} & \textbf{$-65.0\%$ / +1.9\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures_color/fig3_cpt_ppl_tradeoff.png}
+\caption{Held-out Urdu and English validation perplexity (left) and relative percentage change from Base (right).}
+\end{figure}
+
+\section{Stage 3: Supervised Fine-Tuning (SFT) and the Stop-Token Fix}
+Stage 3 trained Qalam-0.5B (CPT+SFT) and Direct SFT on identical 28,500 ChatML conversations (2 epochs, 1,782 steps, batch 32, max length 1,024, lr $2\times 10^{-4}$, LoRA $r=32, \alpha=64$, seed 42). In v1, 2,256 untrained base embedding rows matched \emph{<|im\_end|>} (cosine $>0.9999$), causing 68--72\% stray turn-ending artifacts. Passing \emph{trainable\_token\_indices=[151644, 151645]} (1,792 weights) and subclassing \emph{SafeSFTTrainer} reduced near-duplicates from 2,256 to 1, cut SFT Urdu validation loss from 0.8904 to 0.6084 (Figure 4), and eliminated 100\% of stray artifacts (Table 3, Figure 5).
+
+\begin{table}[h]
+\centering
+\caption{Qalam-0.5B generation health and judge performance before vs.\ after fixing the <|im\_end|> stop token.}
+\footnotesize
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\rowcolor{hdrgray} \textbf{Metric (Qalam-0.5B CPT + SFT)} & \textbf{Before Fix v1 (n=300)} & \textbf{After Fix v2 (n=60)} & \textbf{Outcome} \\
+\midrule
+<|im\_end|> twin rows in embedding table & 2,256 & 1 & Resolved at weight level \\
+SFT Urdu / English validation loss & 0.8904 / 1.3414 & 0.6084 / 1.1233 & $-0.282$ / $-0.218$ lower \\
+Clean stops / Token-limit cutoffs & 0.0\% / 56.7\% & 98.3\% / 1.7\% & +98.3\% clean stops \\
+Stray artifacts & 36.7\% (110/300) & 0.0\% (0/60) & 100\% eliminated \\
+\rowcolor{hlgray} \textbf{Overall Judge Score (vs.\ Instruct)} & \textbf{2.514 ($-0.209$)} & \textbf{3.396 (+0.633)} & \textbf{Flipped Loss $\to$ Win} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures_color/fig4_sft_loss_panels.png}
+\caption{Actual Stage 3 v2 SFT loss curves: Qalam-0.5B (left, 0.6084 Urdu loss) vs.\ Direct SFT (right, 0.6784).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures_color/fig5_bugfix_impact.png}
+\caption{Quantitative effect of --train-chat-tokens on turn-ending failure rates (left) and Stage 4 overall scores (right).}
+\end{figure}
+
+\section{Stage 4: Evaluation Results and Research Question 2}
+All four models were evaluated on 60 contamination-checked prompts (20 QA, 20 Summarization, 20 Translation; 30 Urdu, 30 English; greedy decoding, max 512 tokens) graded by \emph{openai/gpt-oss-120b} (Tables 4--6, Figures 6--7). Qalam-0.5B beat official Instruct significantly (+0.633, 95\% CI [+0.371, +0.904], 39--9) and Base (+1.575), nearly doubling Instruct in Urdu (2.675 vs.\ 1.442) with zero English forgetting (4.117 vs.\ 4.083). Against Direct SFT (3.529 vs.\ 3.396; 95\% CI [-0.354, +0.075]), overall judge scores are statistically tied, while CPT+SFT keeps 45.0\% lower post-SFT Urdu perplexity (5.496 vs.\ 9.999) and ranks first on Translation (3.075).
+
+\begin{table}[h]
+\centering
+\caption{Stage 4 master LLM-as-a-Judge results (final\_dev\_60, $n=60$, 1--5 scale).}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\rowcolor{hdrgray} \textbf{Model} & \textbf{Fluency} & \textbf{Accuracy} & \textbf{Instruct} & \textbf{Lang.} & \textbf{Urdu} & \textbf{English} & \textbf{Overall} \\
+\midrule
+Qwen2.5-0.5B (Base) & 1.933 & 1.483 & 1.317 & 2.550 & 1.333 & 2.308 & 1.821 \\
+Qwen2.5-0.5B-Instruct & 3.050 & 1.950 & 2.283 & 3.767 & 1.442 & 4.083 & 2.763 \\
+Direct SFT (No CPT, Exp 2) & 4.250 & 2.500 & 2.517 & 4.850 & 2.908 & 4.150 & 3.529 \\
+\rowcolor{hlgray} \textbf{Qalam-0.5B (CPT + SFT)} & \textbf{4.083} & \textbf{2.300} & \textbf{2.483} & \textbf{4.717} & \textbf{2.675} & \textbf{4.117} & \textbf{3.396} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Mean judge score (1--5) by task category and target output language (10 prompts per cell).}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\rowcolor{hdrgray} \textbf{Model} & \textbf{QA (EN)} & \textbf{QA (UR)} & \textbf{Summ. (EN)} & \textbf{Summ. (UR)} & \textbf{UR$\to$EN} & \textbf{EN$\to$UR} & \textbf{Overall} \\
+\midrule
+Base & 3.700 & 1.325 & 2.225 & 1.475 & 1.000 & 1.200 & 1.821 \\
+Instruct & 4.575 & 1.800 & 4.725 & 1.150 & 2.950 & 1.375 & 2.763 \\
+Direct SFT & 4.450 & 2.650 & 4.675 & 3.550 & 3.325 & 2.525 & 3.529 \\
+\rowcolor{hlgray} \textbf{Qalam-0.5B (CPT + SFT)} & \textbf{4.225} & \textbf{2.525} & \textbf{4.625} & \textbf{2.850} & \textbf{3.500} & \textbf{2.650} & \textbf{3.396} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Paired head-to-head statistical tests (10,000-resample 95\% bootstrap CIs, $n=60$).}
+\footnotesize
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\rowcolor{hdrgray} \textbf{Comparison (A vs.\ B)} & \textbf{Mean Diff} & \textbf{95\% Bootstrap CI} & \textbf{Win / Tie / Loss} & \textbf{Statistical Verdict} \\
+\midrule
+Qalam-0.5B vs.\ Base & +1.575 & [+1.283, +1.863] & 52 / 5 / 3 & Significant win \\
+\rowcolor{hlgray} \textbf{Qalam-0.5B vs.\ Instruct} & \textbf{+0.633} & \textbf{[+0.371, +0.904]} & \textbf{39 / 12 / 9} & \textbf{Significant win} \\
+Qalam-0.5B vs.\ Direct SFT & -0.133 & [-0.354, +0.075] & 20 / 17 / 23 & Statistically tied \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{figures_color/fig6_stage4_rubric_lang.png}
+\caption{Stage 4 scores by rubric dimension (left) and by output language (right).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\linewidth]{figures_color/fig7_stage4_tasks.png}
+\caption{Stage 4 mean judge scores by task category (QA, Summarization, Translation).}
+\end{figure}
+
+\section{Failure-Case Analysis, Limitations, Hosting, and Conclusion}
+Qalam-0.5B maintained proper Urdu script on 30/30 Urdu prompts (vs.\ 10/30 code-switching failures on official Instruct), preserved English performance (4.117), and led bilingual Translation (3.075), while showing honest 0.5B limitations on Urdu factual QA, EN$\to$UR meaning drift (due to missing parallel pairs in \emph{urdu-instruct}), and occasional \emph{Reasoning:} header leakage. All three merged checkpoints (\emph{qalam-0.5b-sft}, \emph{qalam-0.5b-cpt}, \emph{qalam-0.5b-direct-sft}) are publicly hosted on Hugging Face, paired with an offline-capable four-tab Gradio app (\emph{app/demo.py}) and free Colab T4 launcher (\emph{notebooks/05\_live\_demo\_colab.ipynb}).
+
+\section{References}
+\normalsize
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+  \item Qwen Team. (2024). \emph{Qwen2.5 Technical Report}. Alibaba Cloud. \url{https://qwenlm.github.io/blog/qwen2.5/}
+  \item Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., \& Chen, W. (2022). LoRA: Low-Rank Adaptation of Large Language Models. \emph{ICLR 2022}. \url{https://arxiv.org/abs/2106.09685}
+  \item Penedo, G., Kydl\'i\v{c}ek, H., Lozhkov, A., Mitchell, M., Raffel, C., von Werra, L., \& Wolf, T. (2024). FineWeb-Edu: Educational Web Data at Scale. \emph{Hugging Face Datasets}. \url{https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu}
+  \item Wolf, T., Debut, L., Sanh, V., Chaumond, J., Delangue, C., et al. (2020). Transformers: State-of-the-Art Natural Language Processing. \emph{EMNLP}. \url{https://huggingface.co/docs/transformers}
+  \item Mangrulkar, S., Gugger, S., Debut, L., Belkada, Y., Paul, S., \& Bossan, B. (2022). PEFT \& TRL Documentation. \emph{Hugging Face}. \url{https://huggingface.co/docs}
+  \item Large-Traversaal. (2024). Urdu-Instruct Dataset (CC BY-SA 4.0). \emph{Hugging Face Datasets}. \url{https://huggingface.co/datasets/large-traversaal/urdu-instruct}
+  \item Yahma / Taori, R., Gulrajani, I., Zhang, T., et al. (2023). Alpaca-Cleaned Instruction Dataset. \emph{Hugging Face Datasets}. \url{https://huggingface.co/datasets/yahma/alpaca-cleaned}
+\end{enumerate}
+
+\end{document}
