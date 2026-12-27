@@ -93,6 +93,12 @@ html, body, .gradio-container, .dark, .dark body, .dark .gradio-container {
   background: var(--bg-main);
 }
 
+/* Inside embedded Hugging Face Spaces iframe, cap height to stay above the fold */
+.qalam-embedded .qalam-workspace {
+  height: min(100dvh, 640px) !important;
+  min-height: 560px !important;
+}
+
 :is(.qalam-sidebar, .qalam-tabs, .qalam-tool-tab, .qalam-tool-layout,
     .qalam-conversation, .qalam-settings, .qalam-compare, .qalam-compare-results,
     .qalam-result, .qalam-chat-box, .qalam-compare-out) {
@@ -534,9 +540,11 @@ html, body, .gradio-container, .dark, .dark body, .dark .gradio-container {
 .qalam-empty {
   display: grid;
   gap: 10px;
-  padding: 48px 24px;
+  padding: 36px 24px;
+  place-content: center;
   text-align: center;
   max-width: 520px;
+  min-height: 100%;
   margin-inline: auto;
 }
 

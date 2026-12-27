@@ -56,6 +56,9 @@ DISABLE_HOSTED_INFERENCE = """
         document.documentElement.classList.remove('dark');
         document.body.classList.remove('dark');
         document.documentElement.style.colorScheme = 'light';
+        if (window.self !== window.top) {
+            document.body.classList.add('qalam-embedded');
+        }
     };
     const urduRe = /[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/g;
     const latinRe = /[A-Za-z]/g;
