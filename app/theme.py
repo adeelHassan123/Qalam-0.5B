@@ -1,4 +1,4 @@
-"""Dark Gradio theme using the supplied design tokens."""
+"""Light warm-beige editorial Gradio theme for Qalam-0.5B."""
 
 from pathlib import Path
 
@@ -11,7 +11,7 @@ def load_css() -> str:
 
 def build_theme() -> gr.Theme:
     theme = gr.themes.Base(
-        neutral_hue=gr.themes.colors.gray,
+        neutral_hue=gr.themes.colors.stone,
         radius_size=gr.themes.sizes.radius_md,
         font=["Inter", "SF Pro Text", "Segoe UI", "Noto Naskh Arabic", "sans-serif"],
         font_mono=["JetBrains Mono", "SF Mono", "Consolas", "monospace"],
@@ -33,7 +33,7 @@ def build_theme() -> gr.Theme:
         "border_color_primary": "var(--q-border)",
         "border_color_accent": "var(--q-focus)",
         "input_background_fill": "var(--q-surface-1)",
-        "input_background_fill_focus": "var(--q-surface-1)",
+        "input_background_fill_focus": "#ffffff",
         "input_border_color": "var(--q-border-strong)",
         "input_border_color_focus": "var(--q-focus)",
         "input_placeholder_color": "var(--q-subtle)",
@@ -41,13 +41,13 @@ def build_theme() -> gr.Theme:
         "button_primary_background_fill_hover": "var(--q-hover)",
         "button_primary_text_color": "var(--q-on-primary)",
         "button_secondary_background_fill": "var(--q-surface-1)",
-        "button_secondary_background_fill_hover": "var(--q-surface-2)",
+        "button_secondary_background_fill_hover": "var(--q-surface-3)",
         "button_secondary_text_color": "var(--q-ink)",
-        "button_secondary_border_color": "var(--q-border)",
+        "button_secondary_border_color": "var(--q-border-strong)",
         "slider_color": "var(--q-primary)",
         "code_background_fill": "var(--q-surface-3)",
-        "link_text_color": "var(--q-hover)",
-        "link_text_color_hover": "var(--q-ink)",
+        "link_text_color": "var(--q-primary)",
+        "link_text_color_hover": "var(--q-hover)",
     }
     return theme.set(
         **tokens,

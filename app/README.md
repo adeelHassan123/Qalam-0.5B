@@ -12,7 +12,7 @@ app/
 ├── remote.py                # Streaming Hugging Face Endpoint and Colab bridge inference
 ├── download_models.py       # Offline model downloader (downloads/models/)
 ├── theme.py                 # Bridges Gradio components to the shared theme tokens
-├── styles.css               # Charcoal and lavender tokens, Urdu RTL typography, responsive layouts
+├── styles.css               # Warm beige parchment & forest-emerald tokens, Urdu RTL typography, responsive layouts
 └── tabs/
     ├── chat_tab.py          # Tab 1: Streaming Urdu/English chat + controls + live telemetry
     ├── compare_tab.py       # Tab 2: Concurrent side-by-side comparison on identical prompts
