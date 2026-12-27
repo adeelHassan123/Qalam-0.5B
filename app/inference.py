@@ -9,16 +9,16 @@ import time
 from collections import OrderedDict
 from concurrent.futures import Future
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Iterator
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "120")
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
+from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteriaList, TextIteratorStreamer
 
 from app.config import DEFAULT_SYSTEM_PROMPT, MODEL_REGISTRY
+from app.download_models import local_model_path
 from app.remote import LOCAL, stream_hosted_reply
 from src.chat_output import ChatEndProcessor
 
@@ -43,6 +43,7 @@ class ModelManager:
         self._cache: OrderedDict[str, LoadedBundle] = OrderedDict()
         self._loading: dict[str, Future[LoadedBundle]] = {}
         self._cache_lock = threading.Condition()
+        self._load_lock = threading.Lock()
 
     def resolve_repo_id(self, model_label_or_path: str) -> str:
         for spec in MODEL_REGISTRY.values():
@@ -55,10 +56,7 @@ class ModelManager:
     def get(self, model_label_or_path: str) -> LoadedBundle:
         repo_id = self.resolve_repo_id(model_label_or_path)
         spec = next((model for model in MODEL_REGISTRY.values() if model.repo_id == repo_id), None)
-        local_path = Path(__file__).resolve().parent.parent / "downloads" / "models" / repo_id
-        required_files = ("config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors")
-        if not spec or not all((local_path / name).is_file() for name in required_files):
-            local_path = None
+        local_path = local_model_path(spec) if spec else None
         source = str(local_path) if local_path else repo_id
         with self._cache_lock:
             self._cache_lock.wait_for(
@@ -114,15 +112,18 @@ class ModelManager:
             device_label = "CPU (float32)"
 
         options = {"trust_remote_code": False}
-        try:
-            tokenizer = AutoTokenizer.from_pretrained(repo_id, local_files_only=True, **options)
-            model = AutoModelForCausalLM.from_pretrained(repo_id, local_files_only=True, dtype=dtype, **options)
-        except OSError:
-            tokenizer = AutoTokenizer.from_pretrained(repo_id, **options)
-            model = AutoModelForCausalLM.from_pretrained(repo_id, dtype=dtype, **options)
-        if has_cuda:
-            model = model.to("cuda")
-        model.eval()
+        # Serialize only from_pretrained so concurrent threads don't collide on
+        # PyTorch/Transformers' global meta-device initialization context.
+        with self._load_lock:
+            try:
+                tokenizer = AutoTokenizer.from_pretrained(repo_id, local_files_only=True, **options)
+                model = AutoModelForCausalLM.from_pretrained(repo_id, local_files_only=True, dtype=dtype, **options)
+            except OSError:
+                tokenizer = AutoTokenizer.from_pretrained(repo_id, **options)
+                model = AutoModelForCausalLM.from_pretrained(repo_id, dtype=dtype, **options)
+            if has_cuda:
+                model = model.to("cuda")
+            model.eval()
 
         vocab = tokenizer.get_vocab()
         stop_ids = [vocab[t] for t in ("<|im_end|>", "<|endoftext|>") if t in vocab]
@@ -210,6 +211,10 @@ def stream_reply(
     device = next(model.parameters()).device
     inputs = tokenizer(rendered, return_tensors="pt", add_special_tokens=False).to(device)
     streamer = TextIteratorStreamer(tokenizer, skip_prompt=True, skip_special_tokens=True)
+    stopped = threading.Event()
+
+    def stop_on_cancel(input_ids, scores, **kwargs):
+        return stopped.is_set()
 
     do_sample = float(temperature) > 0.01
     gen_kwargs = dict(
@@ -220,6 +225,7 @@ def stream_reply(
         eos_token_id=bundle.stop_ids,
         pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
         logits_processor=bundle.processors or None,
+        stopping_criteria=StoppingCriteriaList([stop_on_cancel]),
     )
     if do_sample:
         gen_kwargs["temperature"] = float(temperature)
@@ -240,12 +246,13 @@ def stream_reply(
     worker.start()
 
     collected = ""
-    chunk_count = 0
-    for piece in streamer:
-        collected += piece
-        chunk_count += 1
-        elapsed = max(time.perf_counter() - t0, 1e-3)
-        yield collected, f"Generating on {bundle.device_label} ({elapsed:.1f}s)"
+    try:
+        for piece in streamer:
+            collected += piece
+            elapsed = max(time.perf_counter() - t0, 1e-3)
+            yield collected, f"Generating on {bundle.device_label} ({elapsed:.1f}s)"
+    finally:
+        stopped.set()
 
     worker.join()
     if error_box:

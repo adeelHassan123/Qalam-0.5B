@@ -20,6 +20,7 @@ from app.remote import COLAB, HUGGING_FACE, LOCAL, inference_choices
 from app.tabs.benchmark_tab import build_benchmark_tab
 from app.tabs.chat_tab import build_chat_tab
 from app.tabs.compare_tab import build_compare_tab
+from app.tabs.download_tab import build_download_tab
 from app.theme import build_theme, load_css
 
 
@@ -49,11 +50,24 @@ INFERENCE_HELP = {
     COLAB: "Sends prompts and chat history to the running Colab demo.",
 }
 
+DISABLE_HOSTED_INFERENCE = """
+() => {
+    const selector = '.qalam-backend input[type="radio"][value="Hugging Face"]';
+    const disableOption = () => {
+        const option = document.querySelector(selector);
+        if (option) option.disabled = true;
+    };
+    disableOption();
+    new MutationObserver(disableOption).observe(document.body, {childList: true, subtree: true});
+}
+"""
+
 
 def build_app(
     model_path: str | None = None,
     raw_endings: bool = False,
     preload: bool = False,
+    enable_downloads: bool = False,
 ) -> gr.Blocks:
     manager = ModelManager(
         max_cached=2,
@@ -62,11 +76,15 @@ def build_app(
     )
     if preload:
         manager.get(MODEL_REGISTRY["qalam_sft"].label)
+    sections = [("Chat", "chat"), ("Compare", "compare"), ("Evaluation", "evaluation")]
+    if enable_downloads:
+        sections.append(("Download models", "downloads"))
 
     with gr.Blocks(
         title="Qalam-0.5B — Bilingual Urdu–English Assistant",
         theme=build_theme(),
         head=f"<style>{load_css()}</style>",
+        js=DISABLE_HOSTED_INFERENCE,
         fill_width=True,
     ) as demo:
         with gr.Row(elem_classes=["qalam-workspace"]):
@@ -78,7 +96,7 @@ def build_app(
                     container=False,
                 )
                 navigation = gr.Radio(
-                    [("Chat", "chat"), ("Compare", "compare"), ("Evaluation", "evaluation")],
+                    sections,
                     value="chat", label="Workspace", show_label=False, container=False, min_width=0,
                     elem_classes=["qalam-navigation"],
                 )
@@ -97,6 +115,9 @@ def build_app(
                     build_compare_tab(manager, backend)
                 with gr.Tab("Evaluation", id="evaluation", elem_classes=["qalam-evaluation-tab"]):
                     build_benchmark_tab()
+                if enable_downloads:
+                    with gr.Tab("Download models", id="downloads", elem_classes=["qalam-evaluation-tab"]):
+                        build_download_tab()
 
         navigation.change(
             lambda page: gr.Tabs(selected=page), navigation, tabs, queue=False, api_name=False,
@@ -131,6 +152,7 @@ def main() -> None:
         model_path=args.model_path,
         raw_endings=args.raw_endings,
         preload=args.preload,
+        enable_downloads=not args.share and args.host in ("127.0.0.1", "localhost", "::1"),
     )
     demo.queue(default_concurrency_limit=2).launch(
         server_name=args.host,

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import closing
+
 import gradio as gr
 
 from app.config import DEFAULT_SYSTEM_PROMPT, MODEL_REGISTRY, STARTER_PROMPTS
@@ -15,7 +17,7 @@ def build_chat_tab(manager: ModelManager, backend: gr.Radio) -> None:
     default_label = MODEL_REGISTRY["qalam_sft"].label
 
     with gr.Row(elem_classes=["qalam-toolbar"]):
-        gr.Markdown("## Chat", elem_classes=["qalam-heading"])
+        chat_heading = gr.Markdown(f"## Chat — {default_label}", elem_classes=["qalam-heading"])
         clear_btn = gr.Button("Clear chat", size="sm", min_width=0)
         settings_btn = gr.Button("Settings", size="sm", min_width=0)
 
@@ -43,7 +45,7 @@ def build_chat_tab(manager: ModelManager, backend: gr.Radio) -> None:
                         show_label=False,
                         container=False,
                         lines=1,
-                        max_lines=4,
+                        max_lines=5,
                         min_width=0,
                         elem_classes=["qalam-input"],
                     )
@@ -90,7 +92,7 @@ def build_chat_tab(manager: ModelManager, backend: gr.Radio) -> None:
         yield updated, "", f"Starting {model_name} · {backend}…"
 
         try:
-            for partial, status in stream_reply(
+            with closing(stream_reply(
                 manager=manager,
                 model_choice=model_name,
                 prompt=clean,
@@ -100,24 +102,37 @@ def build_chat_tab(manager: ModelManager, backend: gr.Radio) -> None:
                 temperature=temp,
                 top_p=p_val,
                 backend=backend,
-            ):
-                updated[-1] = {"role": "assistant", "content": partial}
-                yield updated, "", status
+            )) as stream:
+                for partial, status in stream:
+                    updated[-1] = {"role": "assistant", "content": partial}
+                    yield updated, gr.skip(), status
         except Exception as exc:
             updated[-1] = {"role": "assistant", "content": f"Generation failed: {exc}"}
-            yield updated, "", f"Error: {exc}"
+            yield updated, gr.skip(), f"Error: {exc}"
 
     inputs = [prompt_box, chatbot, model_select, sys_prompt, max_tokens, temperature, top_p, backend]
     outputs = [chatbot, prompt_box, telemetry]
 
     bind_settings_toggle(settings_btn, settings)
-    send_btn.click(fn=respond, inputs=inputs, outputs=outputs, api_name="respond")
-    prompt_box.submit(fn=respond, inputs=inputs, outputs=outputs)
+    model_select.change(
+        fn=lambda m: f"## Chat — {m}",
+        inputs=model_select,
+        outputs=chat_heading,
+        queue=False,
+    )
+    send = gr.on(
+        [send_btn.click, prompt_box.submit],
+        fn=respond, inputs=inputs, outputs=outputs,
+        api_name="respond", show_progress="hidden", trigger_mode="once",
+        concurrency_id="chat", concurrency_limit=1,
+    )
     clear_btn.click(
         fn=lambda: ([], "", "Conversation cleared."),
         inputs=None,
         outputs=outputs,
+        cancels=[send],
+        concurrency_id="chat", concurrency_limit=1, show_progress="hidden", api_name=False,
     )
 
     for btn, text in starter_buttons:
-        btn.click(fn=lambda t=text: t, inputs=None, outputs=prompt_box)
+        btn.click(fn=lambda t=text: t, inputs=None, outputs=prompt_box, queue=False, api_name=False)

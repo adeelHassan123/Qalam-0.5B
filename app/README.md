@@ -21,7 +21,7 @@ app/
 ## Run Locally
 
 ```bash
-python -m app.demo
+python -m app.demo --port 7860
 ```
 Optional flags:
 - `--port 7860` — custom port
@@ -29,12 +29,18 @@ Optional flags:
 - `--preload` — pre-load `furqanahmadbasra/qalam-0.5b-sft` before opening the UI
 - `--model-path <local_or_hf_path>` — override the default `Qalam-0.5B` checkpoint
 
+The interface lives in `app/`. The Colab notebook and Space deployment script both
+launch the same app through `app.demo.build_app`.
+
+In Chat and Compare, press **Enter** to submit or **Shift+Enter** to insert a line break.
+Use **Download models** below **Evaluation** in the local app to save model files and
+see their paths. The same downloader runs with `python -m app.download_models instruct`.
+
 ## Choose where the model runs
 
 Use **Inference** in the left sidebar to set the default. In **Compare → Settings**,
 use **Run Model A on** and **Run Model B on** to override it for either model.
-The two model loads can run in parallel. Each reply streams as soon as its model
-starts generating.
+Each reply streams as soon as its model is ready.
 
 **Local** is the default. The app uses the CPU or GPU on the machine running it.
 The app checks `downloads/models/` and the Hugging Face cache before fetching a model.

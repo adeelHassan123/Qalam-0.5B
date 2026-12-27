@@ -82,7 +82,7 @@ def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
                     prompt_input = gr.Textbox(
                         label="Shared prompt", show_label=False, container=False,
                         placeholder="Write one prompt for both models",
-                        lines=1, max_lines=4, min_width=0, elem_classes=["qalam-input"],
+                        lines=1, max_lines=5, min_width=0, elem_classes=["qalam-input"],
                     )
                     compare_btn = gr.Button("Compare", variant="primary", min_width=0)
                 with gr.Row(elem_classes=["qalam-starters"]):
@@ -93,7 +93,7 @@ def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
 
             with gr.Row(elem_classes=["qalam-compare-results"]):
                 with gr.Column(min_width=0, elem_classes=["qalam-panel", "qalam-result"]):
-                    gr.Markdown("### Model A response", elem_classes=["qalam-panel-title"])
+                    left_heading = gr.Markdown(f"### Model A — {left_default}", elem_classes=["qalam-panel-title"])
                     left_out = gr.Textbox(
                         label="Model A response", show_label=False, container=False, lines=4, max_lines=4,
                         interactive=False, placeholder="Model A’s reply will appear here.",
@@ -102,7 +102,7 @@ def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
                     left_status = gr.Markdown(left_default, elem_classes=["qalam-telemetry"])
 
                 with gr.Column(min_width=0, elem_classes=["qalam-panel", "qalam-result"]):
-                    gr.Markdown("### Model B response", elem_classes=["qalam-panel-title"])
+                    right_heading = gr.Markdown(f"### Model B — {right_default}", elem_classes=["qalam-panel-title"])
                     right_out = gr.Textbox(
                         label="Model B response", show_label=False, container=False, lines=4, max_lines=4,
                         interactive=False, placeholder="Model B’s reply will appear here.",
@@ -129,7 +129,7 @@ def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
     ):
         clean = (prompt_text or "").strip()
         if not clean:
-            yield "", "Enter a prompt first.", "", "Enter a prompt first."
+            yield gr.skip(), "Enter a prompt first.", gr.skip(), "Enter a prompt first."
             return
 
         location_a = backend if backend_a == SIDEBAR_INFERENCE else backend_a
@@ -137,19 +137,28 @@ def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
         yield from stream_comparison(manager, clean, ((m_left, location_a), (m_right, location_b)), max_tok)
 
     bind_settings_toggle(settings_btn, settings)
-    comparison = compare_btn.click(
+    comparison = gr.on(
+        [compare_btn.click, prompt_input.submit],
         fn=run_comparison,
         inputs=[prompt_input, left_model, right_model, max_tokens, backend, left_location, right_location],
         outputs=[left_out, left_status, right_out, right_status],
-        show_progress="hidden",
+        api_name="run_comparison", show_progress="hidden", trigger_mode="once",
+        concurrency_id="compare", concurrency_limit=1,
     )
     clear_btn.click(
         fn=lambda left, right: ("", "", left, "", right),
         inputs=[left_model, right_model],
         outputs=[prompt_input, left_out, left_status, right_out, right_status],
         cancels=[comparison],
-        queue=False,
+        concurrency_id="compare", concurrency_limit=1, show_progress="hidden", api_name=False,
+    )
+    gr.on(
+        [left_model.change, right_model.change],
+        fn=lambda left, right: (f"### Model A — {left}", f"### Model B — {right}", "", left, "", right),
+        inputs=[left_model, right_model],
+        outputs=[left_heading, right_heading, left_out, left_status, right_out, right_status],
+        cancels=[comparison], concurrency_id="compare", concurrency_limit=1, show_progress="hidden", api_name=False,
     )
 
     for btn, text in preset_buttons:
-        btn.click(fn=lambda t=text: t, inputs=None, outputs=prompt_input)
+        btn.click(fn=lambda t=text: t, inputs=None, outputs=prompt_input, queue=False, api_name=False)

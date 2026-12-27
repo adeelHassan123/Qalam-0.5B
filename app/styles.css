@@ -155,6 +155,11 @@ html, body, .gradio-container {
 }
 .qalam-sidebar label:has(input:focus-visible) { outline: 2px solid var(--q-hover); outline-offset: -2px; }
 .qalam-backend input { accent-color: var(--q-hover); }
+.qalam-sidebar .qalam-backend label:has(input:disabled) {
+  color: var(--q-subtle);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
 .qalam-sidebar :is(.qalam-navigation, .qalam-backend) label + label { margin-top: var(--q-xxs) !important; }
 .qalam-sidebar :is(.qalam-navigation, .qalam-backend) :is(.wrap, [role="radiogroup"]) {
   display: flex;
@@ -342,8 +347,8 @@ html, body, .gradio-container {
   scrollbar-width: thin;
 }
 .qalam-input textarea {
-  min-height: 40px;
-  max-height: calc(6em + 18px);
+  min-height: 58px;
+  max-height: calc(7em + 20px);
 }
 .qalam-input textarea::-webkit-scrollbar-button { display: none; }
 
@@ -357,6 +362,29 @@ html, body, .gradio-container {
   background: var(--q-surface-1);
   box-shadow: none;
   gap: var(--q-sm) !important;
+}
+
+.qalam-download-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--q-md) !important;
+  align-items: stretch !important;
+}
+
+.qalam-download-card { flex-wrap: nowrap !important; }
+.qalam-download-card > .qalam-actions { margin-top: auto; }
+.qalam-download-card .html-container { padding: 0 !important; }
+.qalam-model-path { display: grid; gap: var(--q-xxs); min-width: 0; }
+.qalam-model-path span { color: var(--q-subtle); font-size: 12px; }
+.qalam-model-path code {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  user-select: text;
+}
+
+@media (max-width: 900px) {
+  .qalam-download-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .qalam-compare { padding: var(--q-md) !important; gap: var(--q-sm) !important; overflow: auto; }
