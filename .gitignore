@@ -85,3 +85,6 @@ huggingface/
 
 # Personal project study guides (local only)
 learning_about_the_project/
+
+# Reference comparison PDF (local only)
+docs/LLM_Project_Technical_Report_Group1_BSCS13_of_zakriya_for_comparison.pdf

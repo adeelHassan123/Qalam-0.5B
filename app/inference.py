@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import gc
+import os
 import threading
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Iterator
 
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "120")
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
 from app.config import DEFAULT_SYSTEM_PROMPT, MODEL_REGISTRY
+from app.remote import LOCAL, stream_hosted_reply
 from src.chat_output import ChatEndProcessor
 
 
@@ -72,12 +77,13 @@ class ModelManager:
             dtype = torch.float32
             device_label = "CPU (float32)"
 
-        tokenizer = AutoTokenizer.from_pretrained(repo_id, trust_remote_code=False)
-        model = AutoModelForCausalLM.from_pretrained(
-            repo_id,
-            dtype=dtype,
-            trust_remote_code=False,
-        )
+        options = {"trust_remote_code": False}
+        try:
+            tokenizer = AutoTokenizer.from_pretrained(repo_id, local_files_only=True, **options)
+            model = AutoModelForCausalLM.from_pretrained(repo_id, local_files_only=True, dtype=dtype, **options)
+        except OSError:
+            tokenizer = AutoTokenizer.from_pretrained(repo_id, **options)
+            model = AutoModelForCausalLM.from_pretrained(repo_id, dtype=dtype, **options)
         if has_cuda:
             model = model.to("cuda")
         model.eval()
@@ -137,6 +143,7 @@ def stream_reply(
     max_new_tokens: int = 256,
     temperature: float = 0.0,
     top_p: float = 0.9,
+    backend: str = LOCAL,
 ) -> Iterator[tuple[str, str]]:
     """Yield `(partial_text, telemetry_status)` tuples while streaming tokens."""
     clean_prompt = (prompt or "").strip()
@@ -144,16 +151,20 @@ def stream_reply(
         yield "", "Enter a message in Urdu or English to generate a reply."
         return
 
-    yield "", f"Loading {model_choice}..."
-    bundle = manager.get(model_choice)
-    tokenizer = bundle.tokenizer
-    model = bundle.model
-
     messages: list[dict[str, str]] = []
     if (system_prompt or "").strip():
         messages.append({"role": "system", "content": system_prompt.strip()})
     messages.extend(_normalize_history(history))
     messages.append({"role": "user", "content": clean_prompt})
+
+    if backend != LOCAL:
+        yield from stream_hosted_reply(backend, model_choice, messages, int(max_new_tokens), temperature, top_p)
+        return
+
+    yield "", f"Loading {model_choice}..."
+    bundle = manager.get(model_choice)
+    tokenizer = bundle.tokenizer
+    model = bundle.model
 
     if getattr(tokenizer, "chat_template", None):
         rendered = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)

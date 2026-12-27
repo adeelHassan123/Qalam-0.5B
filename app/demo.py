@@ -16,31 +16,38 @@ import gradio as gr
 
 from app.config import CPT_MODEL_URL, MODEL_REGISTRY
 from app.inference import ModelManager
+from app.remote import COLAB, HUGGING_FACE, LOCAL, inference_choices
 from app.tabs.benchmark_tab import build_benchmark_tab
 from app.tabs.chat_tab import build_chat_tab
 from app.tabs.compare_tab import build_compare_tab
 from app.theme import build_theme, load_css
 
 
-def _header_html() -> str:
+def _published_models_html() -> str:
     sft_url = MODEL_REGISTRY["qalam_sft"].hf_url
     direct_url = MODEL_REGISTRY["direct_sft"].hf_url
-    return f"""
-    <header class="qalam-header">
-      <div class="qalam-brand">
-        <div class="qalam-mark" lang="ur" dir="rtl" aria-label="Qalam calligraphy mark">قلم</div>
-        <div class="qalam-title-group">
-          <h1>Qalam-0.5B</h1>
-          <p>Urdu–English research demo</p>
-        </div>
-      </div>
-      <nav class="qalam-links" aria-label="Published models">
-        <a class="qalam-link" href="{sft_url}" target="_blank" rel="noopener">Qalam SFT</a>
-        <a class="qalam-link" href="{CPT_MODEL_URL}" target="_blank" rel="noopener">CPT checkpoint</a>
-        <a class="qalam-link" href="{direct_url}" target="_blank" rel="noopener">Direct SFT</a>
-      </nav>
-    </header>
+    links = f"""
+    <a href="{sft_url}" target="_blank" rel="noopener">Qalam · CPT + SFT</a>
+    <a href="{CPT_MODEL_URL}" target="_blank" rel="noopener">CPT checkpoint</a>
+    <a href="{direct_url}" target="_blank" rel="noopener">Direct SFT</a>
     """
+    return f"""
+    <nav class="qalam-links qalam-links-desktop" aria-label="Published models">
+      <span>Published models</span>
+      {links}
+    </nav>
+    <details class="qalam-links-mobile">
+      <summary>Published models</summary>
+      <nav class="qalam-links" aria-label="Published models">{links}</nav>
+    </details>
+    """
+
+
+INFERENCE_HELP = {
+    LOCAL: "Runs on the machine hosting this app.",
+    HUGGING_FACE: "Sends prompts and chat history to a Hugging Face inference service.",
+    COLAB: "Sends prompts and chat history to the running Colab demo.",
+}
 
 
 def build_app(
@@ -62,15 +69,41 @@ def build_app(
         head=f"<style>{load_css()}</style>",
         fill_width=True,
     ) as demo:
-        gr.HTML(_header_html(), container=False, elem_classes=["qalam-brand-row"])
+        with gr.Row(elem_classes=["qalam-workspace"]):
+            with gr.Column(min_width=0, elem_classes=["qalam-sidebar"]):
+                gr.HTML(
+                    '<header class="qalam-brand">'
+                    '<span lang="ur" dir="rtl" aria-hidden="true">قلم</span><h1>Qalam-0.5B</h1>'
+                    "</header>",
+                    container=False,
+                )
+                navigation = gr.Radio(
+                    [("Chat", "chat"), ("Compare", "compare"), ("Evaluation", "evaluation")],
+                    value="chat", label="Workspace", show_label=False, container=False, min_width=0,
+                    elem_classes=["qalam-navigation"],
+                )
+                with gr.Column(min_width=0, elem_classes=["qalam-inference"]):
+                    backend = gr.Radio(
+                        inference_choices(), value=LOCAL, label="Inference", min_width=0,
+                        elem_classes=["qalam-backend"],
+                    )
+                    backend_help = gr.Markdown(INFERENCE_HELP[LOCAL], elem_classes=["qalam-backend-help"])
+                gr.HTML(_published_models_html(), container=False, elem_classes=["qalam-published"])
 
-        with gr.Tabs(elem_classes=["qalam-tabs"]):
-            with gr.Tab("Chat"):
-                build_chat_tab(manager)
-            with gr.Tab("Compare models"):
-                build_compare_tab(manager)
-            with gr.Tab("Evaluation"):
-                build_benchmark_tab()
+            with gr.Tabs(selected="chat", elem_classes=["qalam-tabs"]) as tabs:
+                with gr.Tab("Chat", id="chat", elem_classes=["qalam-tool-tab"]):
+                    build_chat_tab(manager, backend)
+                with gr.Tab("Compare models", id="compare", elem_classes=["qalam-tool-tab"]):
+                    build_compare_tab(manager, backend)
+                with gr.Tab("Evaluation", id="evaluation", elem_classes=["qalam-evaluation-tab"]):
+                    build_benchmark_tab()
+
+        navigation.change(
+            lambda page: gr.Tabs(selected=page), navigation, tabs, queue=False, api_name=False,
+        )
+        backend.change(
+            INFERENCE_HELP.__getitem__, backend, backend_help, queue=False, api_name=False,
+        )
 
     return demo
 

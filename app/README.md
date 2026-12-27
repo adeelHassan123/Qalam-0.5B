@@ -9,6 +9,7 @@ app/
 ├── demo.py                  # Main entrypoint (python -m app.demo)
 ├── config.py                # Model registry, curated bilingual prompts & chart path
 ├── inference.py             # Lazy-cached ModelManager + TextIteratorStreamer generator
+├── remote.py                # Streaming Hugging Face and Colab inference
 ├── theme.py                 # Bridges Gradio components to the shared theme tokens
 ├── styles.css               # Charcoal and lavender tokens, Urdu typography, responsive layouts
 └── tabs/
@@ -28,3 +29,37 @@ Optional flags:
 - `--share` — create a public Gradio share link
 - `--preload` — pre-load `furqanahmadbasra/qalam-0.5b-sft` before opening the UI
 - `--model-path <local_or_hf_path>` — override the default `Qalam-0.5B` checkpoint
+
+## Choose where the model runs
+
+Use **Inference** in the left sidebar. It applies to Chat and Compare models.
+Open **Settings** in either view to select the models and change the output limits.
+
+**Local** is the default. The app uses the CPU or GPU on the machine running it.
+The app checks a local model folder or the download cache first. It downloads any missing
+model files from Hugging Face.
+
+**Hugging Face** sends the prompt, system prompt, and any chat history to a hosted chat service.
+It needs an inference-enabled token. The published Qalam repositories currently have no
+Inference Provider listed, so use a dedicated [Hugging Face Inference Endpoint](https://huggingface.co/docs/inference-endpoints/index)
+deployed with the Qalam checkpoint and a chat-compatible engine. In PowerShell:
+
+```powershell
+$env:HF_TOKEN = "hf_..."
+$env:QALAM_HF_ENDPOINT = "https://YOUR-ENDPOINT.endpoints.huggingface.cloud"
+python -m app.demo
+```
+
+For comparison models with dedicated endpoints, set `QALAM_HF_ENDPOINT_DIRECT_SFT`,
+`QALAM_HF_ENDPOINT_INSTRUCT`, or `QALAM_HF_ENDPOINT_BASE` as needed. Models with
+a compatible Inference Provider can use their repository ID directly. When using a
+billing-enabled token, keep the app private or restrict access to authorized users.
+
+**Colab** appears if you set `QALAM_COLAB_URL`. Run the
+[`05_live_demo_colab.ipynb` notebook](../notebooks/05_live_demo_colab.ipynb) and copy the
+live Gradio share URL. Keep the notebook running while you use the app.
+
+```powershell
+$env:QALAM_COLAB_URL = "https://YOUR-DEMO.gradio.live"
+python -m app.demo
+```
