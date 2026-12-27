@@ -23,7 +23,6 @@ app/
 ```bash
 python -m app.demo
 ```
-
 Optional flags:
 - `--port 7860` — custom port
 - `--share` — create a public Gradio share link
@@ -32,12 +31,13 @@ Optional flags:
 
 ## Choose where the model runs
 
-Use **Inference** in the left sidebar. It applies to Chat and Compare models.
-Open **Settings** in either view to select the models and change the output limits.
+Use **Inference** in the left sidebar to set the default. In **Compare → Settings**,
+use **Run Model A on** and **Run Model B on** to override it for either model.
+The two model loads can run in parallel. Each reply streams as soon as its model
+starts generating.
 
 **Local** is the default. The app uses the CPU or GPU on the machine running it.
-The app checks a local model folder or the download cache first. It downloads any missing
-model files from Hugging Face.
+The app checks `downloads/models/` and the Hugging Face cache before fetching a model.
 
 **Hugging Face** sends the prompt, system prompt, and any chat history to a hosted chat service.
 It needs an inference-enabled token. The published Qalam repositories currently have no

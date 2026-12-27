@@ -7,7 +7,9 @@ import os
 import threading
 import time
 from collections import OrderedDict
+from concurrent.futures import Future
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterator
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
@@ -39,7 +41,8 @@ class ModelManager:
         self.custom_default_path = custom_default_path
         self.raw_endings = raw_endings
         self._cache: OrderedDict[str, LoadedBundle] = OrderedDict()
-        self._lock = threading.Lock()
+        self._loading: dict[str, Future[LoadedBundle]] = {}
+        self._cache_lock = threading.Condition()
 
     def resolve_repo_id(self, model_label_or_path: str) -> str:
         for spec in MODEL_REGISTRY.values():
@@ -51,20 +54,53 @@ class ModelManager:
 
     def get(self, model_label_or_path: str) -> LoadedBundle:
         repo_id = self.resolve_repo_id(model_label_or_path)
-        with self._lock:
-            if repo_id in self._cache:
-                self._cache.move_to_end(repo_id)
-                return self._cache[repo_id]
+        spec = next((model for model in MODEL_REGISTRY.values() if model.repo_id == repo_id), None)
+        local_path = Path(__file__).resolve().parent.parent / "downloads" / "models" / repo_id
+        required_files = ("config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors")
+        if not spec or not all((local_path / name).is_file() for name in required_files):
+            local_path = None
+        source = str(local_path) if local_path else repo_id
+        with self._cache_lock:
+            self._cache_lock.wait_for(
+                lambda: source in self._cache or source in self._loading or len(self._loading) < self.max_cached
+            )
+            if source in self._cache:
+                self._cache.move_to_end(source)
+                return self._cache[source]
 
-            while len(self._cache) >= self.max_cached:
-                _, evicted = self._cache.popitem(last=False)
-                del evicted
+            pending = self._loading.get(source)
+            already_loading = pending is not None
+            evicted = False
+            if pending is None:
+                pending = Future()
+                # Reserve a cache slot before loading outside the lock.
+                if len(self._cache) + len(self._loading) >= self.max_cached:
+                    self._cache.popitem(last=False)
+                    evicted = True
+                self._loading[source] = pending
+
+        if already_loading:
+            return pending.result()
+
+        try:
+            if evicted:
                 gc.collect()
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
+            bundle = self._load(source)
+            bundle.repo_id = repo_id
+        except BaseException as exc:
+            with self._cache_lock:
+                del self._loading[source]
+                pending.set_exception(exc)
+                self._cache_lock.notify_all()
+            raise
 
-            bundle = self._load(repo_id)
-            self._cache[repo_id] = bundle
+        with self._cache_lock:
+            del self._loading[source]
+            self._cache[source] = bundle
+            pending.set_result(bundle)
+            self._cache_lock.notify_all()
             return bundle
 
     def _load(self, repo_id: str) -> LoadedBundle:

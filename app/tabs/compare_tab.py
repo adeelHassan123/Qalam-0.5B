@@ -2,12 +2,67 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import closing
+from queue import Queue
+from threading import Event, Thread
+
 import gradio as gr
 
 from app.config import COMPARE_PRESETS, DEFAULT_SYSTEM_PROMPT, MODEL_REGISTRY
 from app.inference import ModelManager, stream_reply
-from app.remote import LOCAL
+from app.remote import LOCAL, inference_choices
 from app.tabs import bind_settings_toggle
+
+SIDEBAR_INFERENCE = "sidebar"
+
+
+def stream_comparison(
+    manager: ModelManager,
+    prompt: str,
+    runs: tuple[tuple[str, str], tuple[str, str]],
+    max_tokens: int,
+) -> Iterator[tuple[str, str, str, str]]:
+    """Run the two streams independently and update each card as chunks arrive."""
+    results = [("", f"Starting {model} · {location}…") for model, location in runs]
+    updates: Queue[tuple[int, tuple[str, str] | None]] = Queue()
+    stopped = Event()
+    yield results[0] + results[1]
+
+    def generate(index: int, model: str, location: str) -> None:
+        reply = ""
+        try:
+            with closing(stream_reply(
+                manager=manager,
+                model_choice=model,
+                prompt=prompt,
+                system_prompt=DEFAULT_SYSTEM_PROMPT,
+                max_new_tokens=max_tokens,
+                temperature=0.0,
+                backend=location,
+            )) as stream:
+                for reply, status in stream:
+                    if stopped.is_set():
+                        break
+                    updates.put((index, (reply, status)))
+        except Exception as exc:
+            updates.put((index, (reply or "No reply generated.", f"{location} · Error: {exc}")))
+        finally:
+            updates.put((index, None))
+
+    remaining = len(runs)
+    try:
+        for index, (model, location) in enumerate(runs):
+            Thread(target=generate, args=(index, model, location), daemon=True).start()
+        while remaining:
+            index, update = updates.get()
+            if update is None:
+                remaining -= 1
+            else:
+                results[index] = update
+                yield results[0] + results[1]
+    finally:
+        stopped.set()
 
 
 def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
@@ -57,64 +112,43 @@ def build_compare_tab(manager: ModelManager, backend: gr.Radio) -> None:
 
         with gr.Column(min_width=0, visible=False, elem_classes=["qalam-settings"]) as settings:
             gr.Markdown("### Comparison settings", elem_classes=["qalam-panel-title"])
+            locations = [("Use sidebar", SIDEBAR_INFERENCE), *((mode, mode) for mode in inference_choices())]
             left_model = gr.Dropdown(choices=model_labels, value=left_default, label="Model A", min_width=0)
+            left_location = gr.Dropdown(
+                choices=locations, value=SIDEBAR_INFERENCE, label="Run Model A on", min_width=0,
+            )
             right_model = gr.Dropdown(choices=model_labels, value=right_default, label="Model B", min_width=0)
+            right_location = gr.Dropdown(
+                choices=locations, value=SIDEBAR_INFERENCE, label="Run Model B on", min_width=0,
+            )
             max_tokens = gr.Slider(minimum=32, maximum=512, value=256, step=32, label="Max output tokens", min_width=0)
 
-    def run_comparison(prompt_text: str, m_left: str, m_right: str, max_tok: int, backend: str = LOCAL):
+    def run_comparison(
+        prompt_text: str, m_left: str, m_right: str, max_tok: int, backend: str = LOCAL,
+        backend_a: str = SIDEBAR_INFERENCE, backend_b: str = SIDEBAR_INFERENCE,
+    ):
         clean = (prompt_text or "").strip()
         if not clean:
             yield "", "Enter a prompt first.", "", "Enter a prompt first."
             return
 
-        left_text, left_stat = "", f"Starting {m_left} · {backend}…"
-        right_text, right_stat = "", "Queued after Model A..."
-        yield left_text, left_stat, right_text, right_stat
-
-        try:
-            for partial, status in stream_reply(
-                manager=manager,
-                model_choice=m_left,
-                prompt=clean,
-                history=[],
-                system_prompt=DEFAULT_SYSTEM_PROMPT,
-                max_new_tokens=max_tok,
-                temperature=0.0,
-                backend=backend,
-            ):
-                left_text, left_stat = partial, status
-                yield left_text, left_stat, right_text, right_stat
-        except Exception as exc:
-            left_text, left_stat = f"Failed: {exc}", f"Error: {exc}"
-            yield left_text, left_stat, right_text, right_stat
-
-        try:
-            for partial, status in stream_reply(
-                manager=manager,
-                model_choice=m_right,
-                prompt=clean,
-                history=[],
-                system_prompt=DEFAULT_SYSTEM_PROMPT,
-                max_new_tokens=max_tok,
-                temperature=0.0,
-                backend=backend,
-            ):
-                right_text, right_stat = partial, status
-                yield left_text, left_stat, right_text, right_stat
-        except Exception as exc:
-            right_text, right_stat = f"Failed: {exc}", f"Error: {exc}"
-            yield left_text, left_stat, right_text, right_stat
+        location_a = backend if backend_a == SIDEBAR_INFERENCE else backend_a
+        location_b = backend if backend_b == SIDEBAR_INFERENCE else backend_b
+        yield from stream_comparison(manager, clean, ((m_left, location_a), (m_right, location_b)), max_tok)
 
     bind_settings_toggle(settings_btn, settings)
-    compare_btn.click(
+    comparison = compare_btn.click(
         fn=run_comparison,
-        inputs=[prompt_input, left_model, right_model, max_tokens, backend],
+        inputs=[prompt_input, left_model, right_model, max_tokens, backend, left_location, right_location],
         outputs=[left_out, left_status, right_out, right_status],
+        show_progress="hidden",
     )
     clear_btn.click(
         fn=lambda left, right: ("", "", left, "", right),
         inputs=[left_model, right_model],
         outputs=[prompt_input, left_out, left_status, right_out, right_status],
+        cancels=[comparison],
+        queue=False,
     )
 
     for btn, text in preset_buttons:
