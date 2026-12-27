@@ -52,13 +52,48 @@ INFERENCE_HELP = {
 
 DISABLE_HOSTED_INFERENCE = """
 () => {
+    const forceLight = () => {
+        document.documentElement.classList.remove('dark');
+        document.body.classList.remove('dark');
+        document.documentElement.style.colorScheme = 'light';
+    };
+    const urduRe = /[\\u0600-\\u06FF\\u0750-\\u077F\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/g;
+    const latinRe = /[A-Za-z]/g;
+    const detectRtl = (txt) => {
+        if (!txt) return false;
+        const u = (txt.match(urduRe) || []).length;
+        const l = (txt.match(latinRe) || []).length;
+        return u > 0 && u >= l;
+    };
+    const applyBidi = () => {
+        document.querySelectorAll('.qalam-chat-box .message').forEach((el) => {
+            const txt = (el.textContent || '').trim();
+            const isUrdu = detectRtl(txt);
+            el.classList.toggle('is-rtl', isUrdu);
+            el.setAttribute('dir', isUrdu ? 'rtl' : 'ltr');
+            if (isUrdu) el.setAttribute('lang', 'ur');
+            else el.removeAttribute('lang');
+        });
+        document.querySelectorAll('.qalam-input textarea, .qalam-compare-out textarea').forEach((el) => {
+            const val = (el.value || '').trim();
+            const isUrdu = detectRtl(val);
+            el.classList.toggle('is-rtl', isUrdu);
+            el.setAttribute('dir', isUrdu ? 'rtl' : 'ltr');
+            if (!el.dataset.qalamBidiBound) {
+                el.dataset.qalamBidiBound = '1';
+                el.addEventListener('input', applyBidi);
+            }
+        });
+    };
     const selector = '.qalam-backend input[type="radio"][value="Hugging Face"]';
-    const disableOption = () => {
+    const sync = () => {
+        forceLight();
         const option = document.querySelector(selector);
         if (option) option.disabled = true;
+        applyBidi();
     };
-    disableOption();
-    new MutationObserver(disableOption).observe(document.body, {childList: true, subtree: true});
+    sync();
+    new MutationObserver(sync).observe(document.body, {childList: true, subtree: true, characterData: true});
 }
 """
 
