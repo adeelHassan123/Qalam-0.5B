@@ -38,7 +38,7 @@ This guide originally outlined **everything needed to complete Stage 4** (and th
 3. **Colab Secrets (left sidebar 🔑 icon — NEVER hardcode or commit keys):**
    - `JUDGE_API_KEY`: Gemini API key from Google AI Studio for LLM-as-a-Judge scoring.
    - `JUDGE_MODEL`: Set to `gemini-3.5-flash-lite` for the current evaluator.
-   - `HF_TOKEN`: Hugging Face **Write** token for uploading final models to Hugging Face Hub (`adeelnustllm`).
+   - `HF_TOKEN`: Hugging Face **Write** token for uploading final models to Hugging Face Hub (`furqanahmadbasra`).
 
 ---
 
@@ -96,19 +96,19 @@ Each response is scored **1–5** on 4 criteria:
 ---
 
 ### Step 4 — Upload Verified Models to Hugging Face Hub (Deliverable 2)
-Using `HF_TOKEN` from Colab Secrets (never commit tokens), upload the verified merged models to **`https://huggingface.co/adeelnustllm`**:
-- **Required (Main Model):** `checkpoints/qalam_cpt_sft/merged` → `adeelnustllm/qalam-0.5b-sft`
-- **Recommended (Stage 2 CPT):** `checkpoints/cpt_main_ur75_en25/merged` → `adeelnustllm/qalam-0.5b-cpt`
-- **Optional (Exp 2 Baseline):** `checkpoints/qalam_direct_sft/merged` → `adeelnustllm/qalam-0.5b-direct-sft`
+Using `HF_TOKEN` from Colab Secrets (never commit tokens), upload the verified merged models to **`https://huggingface.co/furqanahmadbasra`**:
+- **Required (Main Model):** `checkpoints/qalam_cpt_sft/merged` → `furqanahmadbasra/qalam-0.5b-sft`
+- **Recommended (Stage 2 CPT):** `checkpoints/cpt_main_ur75_en25/merged` → `furqanahmadbasra/qalam-0.5b-cpt`
+- **Optional (Exp 2 Baseline):** `checkpoints/qalam_direct_sft/merged` → `furqanahmadbasra/qalam-0.5b-direct-sft`
 
-Add a short `README.md` model card to each Hugging Face repo (base model, training data mix, ChatML usage snippet, and known limitations) and verify that `AutoModelForCausalLM.from_pretrained("adeelnustllm/qalam-0.5b-sft")` loads and generates cleanly.
+Add a short `README.md` model card to each Hugging Face repo (base model, training data mix, ChatML usage snippet, and known limitations) and verify that `AutoModelForCausalLM.from_pretrained("furqanahmadbasra/qalam-0.5b-sft")` loads and generates cleanly.
 
 ---
 
 ### Step 5 — Test the Live Bilingual Chat Demo (Deliverable 4)
 Test [app/demo.py](app/demo.py) against the hosted model (or local/Drive merged model):
 ```bash
-python app/demo.py --model-path "adeelnustllm/qalam-0.5b-sft"
+python -m app.demo --model-path "furqanahmadbasra/qalam-0.5b-sft"
 ```
 - Verify Urdu QA, English QA, Urdu summarization, and Urdu↔English translation all respond cleanly in the Gradio UI.
 - Optionally deploy to Hugging Face Spaces or launch with `--share` for the live presentation.

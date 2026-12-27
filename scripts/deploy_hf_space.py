@@ -41,7 +41,7 @@ Live interactive demo and remote inference endpoint for **Qalam-0.5B** (`furqana
 
 - **Tab 1 — Chat:** Streaming Urdu & English chat with automatic RTL typography and decoding controls.
 - **Tab 2 — Compare models:** Run the exact same prompt live on `Qalam-0.5B` vs. `Qwen2.5-0.5B-Instruct` or `Direct SFT`.
-- **Tab 3 — Evaluation:** Verified Stage 2 Perplexity, Stage 4 60-prompt LLM-as-a-Judge scores (`3.396` vs. Instruct `2.762`, 39–9 wins), and task chart.
+- **Tab 3 — Evaluation:** Verified Stage 2 Perplexity, Stage 4 60-prompt LLM-as-a-Judge scores (`3.396` vs. Instruct `2.763`, 39–9 wins), and task chart.
 """
 
 SPACE_APP_PY = """\"\"\"Hugging Face Spaces entrypoint for Qalam-0.5B (UI + remote Gradio API).\"\"\"

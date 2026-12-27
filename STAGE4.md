@@ -46,9 +46,9 @@ Per `docs/Semester Project.pdf`, Stage 4 benchmarks our final **`Qalam-0.5B` (`C
 | :--- | :---: | :---: | :---: | :--- |
 | **`Qwen/Qwen2.5-0.5B`** (Base) | `12.602` | `12.202` | `13.453` | Pre-CPT Baseline |
 | **`Qwen/Qwen2.5-0.5B-Instruct`** | `13.655` | `13.191` | `14.513` | Official Instruct Baseline |
-| **Exp 1A (`100/0`, 15M)** | `5.347` | `5.367` | `14.627` | Pure Urdu (`+1.174` EN forgetting) |
-| **Exp 1B (`75/25`, 15M)** | `5.591` | `5.650` | `13.461` | Best ratio (`+0.008` EN drift) |
-| **Exp 1C (`50/50`, 15M)** | `5.934` | `6.000` | `13.342` | Higher EN share, weaker Urdu |
+| **Exp 1A (`100/0`, 15M)** | `5.347` | `5.382` | `14.627` | Pure Urdu (`+1.174` EN forgetting) |
+| **Exp 1B (`75/25`, 15M)** | `5.591` | `5.630` | `13.461` | Best ratio (`+0.008` EN drift) |
+| **Exp 1C (`50/50`, 15M)** | `5.934` | `5.964` | `13.342` | Higher EN share, weaker Urdu |
 | **Main CPT (`75/25`, 50M)** | **`4.412`** | **`4.482`** | `13.702` | **−65.0% Urdu PPL**, +1.85% EN |
 | **`Direct SFT`** (No CPT, Fixed v2) | `9.999` | `9.604` | `14.573` | Exp 2 Baseline |
 | **`Qalam-0.5B` (`CPT → SFT`, Fixed v2)** | **`5.496`** | **`5.490`** | `14.818` | **−45.0% Urdu PPL vs Direct SFT** |
@@ -60,7 +60,7 @@ Per `docs/Semester Project.pdf`, Stage 4 benchmarks our final **`Qalam-0.5B` (`C
 | Model | Fluency | Accuracy | Instruction Following | Language Consistency | Urdu Overall (n=30) | English Overall (n=30) | **Overall (1–5) ↑** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`base`** (`Qwen2.5-0.5B`) | `1.933` | `1.483` | `1.317` | `2.550` | `1.333` | `2.308` | **`1.821`** |
-| **`instruct`** (`Qwen2.5-0.5B-Instruct`) | `3.050` | `1.950` | `2.283` | `3.767` | `1.442` | `4.083` | **`2.762`** |
+| **`instruct`** (`Qwen2.5-0.5B-Instruct`) | `3.050` | `1.950` | `2.283` | `3.767` | `1.442` | `4.083` | **`2.763`** |
 | **`direct_sft`** (No CPT, Exp 2) | **`4.250`** | **`2.500`** | **`2.517`** | **`4.850`** | **`2.908`** | **`4.150`** | **`3.529`** |
 | **`cpt_sft` (`Qalam-0.5B`, Main)** | **`4.083`** | **`2.300`** | **`2.483`** | **`4.717`** | **`2.675`** | **`4.117`** | **`3.396`** |
 
@@ -99,7 +99,7 @@ Per `docs/Semester Project.pdf`, Stage 4 benchmarks our final **`Qalam-0.5B` (`C
 ## 3. Clear Interpretation of What These Results Mean
 
 ### 1. Huge Victory Over Official `Qwen2.5-0.5B-Instruct` and `Base`
-- **`Qalam-0.5B` (`3.396`) beats official `Qwen2.5-0.5B-Instruct` (`2.762`) by `+0.634` (+23% relative)** and wins **39–9** head-to-head across the 60 bilingual prompts!
+- **`Qalam-0.5B` (`3.396`) beats official `Qwen2.5-0.5B-Instruct` (`2.763`) by `+0.633` (+22.9% relative)** and wins **39–9** head-to-head across the 60 bilingual prompts!
 - **Urdu performance nearly doubled vs. official Instruct:** `Qalam-0.5B` scored **`2.675`** on Urdu vs. `Instruct`'s **`1.442`** (`+1.233`). On `10 / 30` Urdu prompts, official `Qwen2.5-0.5B-Instruct` completely collapsed into English or Persian (e.g., on `qalam_sum_ur_01` it replied *"Here's my response in English: The book was written by an author named Piri..."*, and on `qalam_tr_en_ur_01` it wrote Persian *"پس اون کی دوست دارم..."*). By contrast, **`Qalam-0.5B` produced proper Urdu script on 30 / 30 (100%) Urdu prompts** (`Language Consistency = 4.717` vs `3.767`).
 - **Zero catastrophic English forgetting:** Because Stage 2 CPT included a **25% FineWeb-Edu English replay buffer** and Stage 3 SFT used a balanced 50/50 Urdu–English chat split, **`Qalam-0.5B` scored `4.117` on English** — actually slightly **ahead** of official `Qwen2.5-0.5B-Instruct` (`4.083`)!
 
@@ -137,7 +137,7 @@ Combining Stage 2, Stage 3, and Stage 4 gives a clear, scientifically honest pic
 | **Weird CJK / Hangul / FFFD Chars** | `45.3%` (`136/300`) | **`0.0%`** (`0/60`) | **Current Stage 4** (100% eliminated) |
 | **Truncated Replies (`Qalam-0.5B`)** | `56.7%` (`170/300`) | **`1.7%`** (`1/60`) | **Current Stage 4** (−55.0%) |
 | **`Qalam-0.5B` Overall Judge Score (1–5)** | `2.514` | **`3.396`** | **Current Stage 4** (+0.882) |
-| **`Qalam-0.5B` vs. Official `Instruct`** | Lost (`2.514` vs `2.723`, `−0.209`) | **Won (`3.396` vs `2.762`, `+0.634`, 39–9)** | **Current Stage 4** (Loss → Win!) |
+| **`Qalam-0.5B` vs. Official `Instruct`** | Lost (`2.514` vs `2.723`, `−0.209`) | **Won (`3.396` vs `2.763`, `+0.633`, 39–9)** | **Current Stage 4** (Loss → Win!) |
 | **`Qalam-0.5B` Urdu vs. `Instruct`** | `2.015` vs `1.633` (`+0.382`) | **`2.675` vs `1.442` (`+1.233`, ~2×)** | **Current Stage 4** (3× wider lead) |
 | **`Qalam-0.5B` English vs. `Instruct`** | `3.013` vs `3.813` (`−0.800`) | **`4.117` vs `4.083` (`+0.034`)** | **Current Stage 4** (Zero forgetting) |
 | **Prompt Coverage** | **300 prompts** (12 tasks + Roman Urdu) | 60 prompts (QA, Sum, Trans — meets PDF 50+) | **Previous** *(larger set, broken models)* |
@@ -158,6 +158,8 @@ Every output is saved on Drive at `LLM-Project/stage4_eval_outputs/development_f
 | **`scores.csv`** | Tidy 240-row numeric score table for plotting or statistical tests. |
 | **`generation_checks.csv`** | Truncation, empty, known trailing ending, and graded counts per model. |
 | **`tasks.png`** | Publication-ready horizontal bar chart comparing all 4 models across QA, Summarization, and Translation. |
+| **`judge_{base,instruct,direct_sft,cpt_sft}.json`** | Full raw audit logs with `token_ids`, `raw_response`, `response`, `stop_reason`, `settings`, and `grading` rubric metadata. |
+| **`review_cases.json` & `run.json`** | Flagged truncation/artifact cases + exact GPU, library versions, checkpoint paths, and SHA-256 prompt/code hashes. |
 
 ---
 
@@ -165,5 +167,3 @@ Every output is saved on Drive at `LLM-Project/stage4_eval_outputs/development_f
 - **Live Bilingual Demo:** [app/README.md](app/README.md) (`python -m app.demo --preload` locally/offline) and [notebooks/05_live_demo_colab.ipynb](notebooks/05_live_demo_colab.ipynb) (free Colab T4 GPU).
 - **Final Technical Report:** [report/Qalam_0.5B_Technical_Report_Group01.pdf](report/Qalam_0.5B_Technical_Report_Group01.pdf) and Overleaf-ready [report/Qalam_0.5B_Technical_Report_Group01.tex](report/Qalam_0.5B_Technical_Report_Group01.tex).
 - **Stage Guides:** [STAGE1.md](STAGE1.md) · [STAGE2.md](STAGE2.md) · [STAGE3.md](STAGE3.md) · [STAGE4.md](STAGE4.md) · [BUG_IN_STAGE_3_AND_4.md](BUG_IN_STAGE_3_AND_4.md).
-| **`judge_{base,instruct,direct_sft,cpt_sft}.json`** | Full raw audit logs with `token_ids`, `raw_response`, `response`, `stop_reason`, `settings`, and `grading` rubric metadata. |
-| **`review_cases.json` & `run.json`** | Flagged truncation/artifact cases + exact GPU, library versions, checkpoint paths, and SHA-256 prompt/code hashes. |

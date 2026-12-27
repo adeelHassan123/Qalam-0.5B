@@ -1,4 +1,4 @@
-"""Generate a polished, publication-grade university technical report (PDF + full .tex)
+r"""Generate a polished, publication-grade university technical report (PDF + full .tex)
 for Qalam-0.5B (Group 01, SEECS, NUST).
 
 Typography specification:

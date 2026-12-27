@@ -59,7 +59,7 @@ All held-out perplexity scores use exact sliding-window evaluation (`max_length=
   - **`CPT → SFT` beats official `Qwen2.5-0.5B-Instruct` by −59.8% Urdu Val PPL** (`5.496` vs. `13.655`).
   - **English is fully preserved:** `14.818` vs. `14.573` (`Direct SFT`) and `14.513` (official `Qwen2.5-0.5B-Instruct`).
 - **On Downstream Stage 4 LLM-as-a-Judge (see [STAGE4.md](STAGE4.md)):**
-  - **`Qalam-0.5B` (`3.396`) beats official `Qwen2.5-0.5B-Instruct` (`2.762`) by `+0.634` (`39–9` wins)** and beats `Direct SFT` across **both Translation directions (`3.075` vs `2.925`)**, while `Direct SFT` slightly edged ahead overall (`3.529` vs `3.396`) primarily due to 2 Urdu summarization formatting outliers (`qalam_sum_ur_08`, `qalam_sum_ur_09`) where `Qalam-0.5B` echoed `"Reasoning:"` labels from the `urdu-instruct` SFT dataset.
+  - **`Qalam-0.5B` (`3.396`) beats official `Qwen2.5-0.5B-Instruct` (`2.763`) by `+0.633` (`39–9` wins)** and beats `Direct SFT` across **both Translation directions (`3.075` vs `2.925`)**, while `Direct SFT` slightly edged ahead overall (`3.529` vs `3.396`) primarily due to 2 Urdu summarization formatting outliers (`qalam_sum_ur_08`, `qalam_sum_ur_09`) where `Qalam-0.5B` echoed `"Reasoning:"` labels from the `urdu-instruct` SFT dataset.
 
 ---
 

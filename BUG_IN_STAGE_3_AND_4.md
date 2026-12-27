@@ -110,6 +110,6 @@ Instead of unfreezing the entire `151,936 × 896` embedding table (136M paramete
 | **Clean `<\|im_end\|>` Stops** | `0 / 300` (`0.0%`) | **`59 / 60` (`98.3%`)** |
 | **Stray Artifacts / Weird Chars** | `110` artifacts / `136` weird chars | **`0` artifacts / `0` weird chars** |
 | **Truncated Replies** | `170 / 300` (`56.7%`) | **`1 / 60` (`1.7%`)** |
-| **Overall LLM-as-a-Judge Score (1–5)** | `2.514` *(lost to Instruct `2.723`)* | **`3.396`** *(beats Instruct `2.762` by `+0.634`, **39–9**!)* |
+| **Overall LLM-as-a-Judge Score (1–5)** | `2.514` *(lost to Instruct `2.723`)* | **`3.396`** *(beats Instruct `2.763` by `+0.633`, **39–9**!)* |
 
 **Takeaway:** Whenever you apply LoRA SFT with ChatML to a **raw base model** (`Qwen/Qwen2.5-0.5B`) whose `<|im_start|>`/`<|im_end|>` embeddings were never trained, **always make those 2 chat boundary token rows trainable (`trainable_token_indices=[151644, 151645]`)** — otherwise tied frozen embeddings guarantee broken turn-ending behavior.
