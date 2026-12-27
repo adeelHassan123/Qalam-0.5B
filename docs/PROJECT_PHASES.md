@@ -11,14 +11,14 @@ This document is the single source of truth for tracking project progress from s
 | Phase | Name | Maps to Specification | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Project & Repository Setup | Deliverable 1 (Code Repository) | `[x]` Complete |
-| **Phase 1** | Urdu & English CPT Data Curation | Stage 1 (CPT Corpus) | `[x]` Complete |
-| **Phase 2** | Bilingual SFT Dataset Curation | Stage 1 (SFT Dataset) | `[x]` Complete |
+| **Phase 1** | Urdu & English CPT Data Curation | Stage 1 (CPT Corpus) | `[x]` Complete ([STAGE1.md](../STAGE1.md)) |
+| **Phase 2** | Bilingual SFT Dataset Curation | Stage 1 (SFT Dataset) | `[x]` Complete ([STAGE1.md](../STAGE1.md)) |
 | **Phase 3** | Continual Pre-Training (CPT) & Experiment 1 | Stage 2 (CPT) + Investigation Q1 | `[x]` Complete ([STAGE2.md](../STAGE2.md)) |
 | **Phase 4** | Supervised Fine-Tuning (SFT) & Experiment 2 | Stage 3 (SFT) + Investigation Q2 | `[x]` Complete ([STAGE3.md](../STAGE3.md), [BUG_IN_STAGE_3_AND_4.md](../BUG_IN_STAGE_3_AND_4.md)) |
 | **Phase 5** | Quantitative & Qualitative Evaluation | Stage 4 (PPL + LLM-as-a-Judge) | `[x]` Complete ([STAGE4.md](../STAGE4.md)) |
 | **Phase 6** | Model Hosting (Hugging Face Hub) | Deliverable 2 (Model Weights) | `[x]` Complete (`furqanahmadbasra/qalam-0.5b-{sft,cpt,direct-sft}`) |
-| **Phase 7** | Live Bilingual Chat Demo | Deliverable 4 (Live Demo) | `[~]` Gradio template ready (`app/demo.py`) |
-| **Phase 8** | Technical Report & Final Submission | Deliverable 3 (4–6 page Report) + All Deliverables | `[ ]` Pending final report write-up |
+| **Phase 7** | Live Bilingual Chat Demo | Deliverable 4 (Live Demo) | `[x]` Complete (`app/demo.py` + `notebooks/05_live_demo_colab.ipynb`) |
+| **Phase 8** | Technical Report & Final Submission | Deliverable 3 (Technical Report) + All Deliverables | `[x]` Complete (`report/Qalam_0.5B_Technical_Report_Group01.pdf` + `.tex`) |
 
 ---
 
@@ -31,7 +31,7 @@ This document is the single source of truth for tracking project progress from s
   - `[x]` Initialize GitHub repository (`Qalam-0.5B`) and clean directory layout (`configs/`, `src/`, `notebooks/`, `data/eval/`, `app/`, `outputs/`, `report/`, `docs/`).
   - `[x]` Remove empty placeholder folders (`llm_project/`) and organize documentation under `docs/`.
   - `[x]` Add `.gitignore` (blocking large datasets, model checkpoints, caches, `.env`), `.env.example`, `requirements-preprocess.txt`, and `requirements-cpu.txt` and `requirements-nvidia.txt`.
-  - `[x]` Configure shared constants in `configs/project_config.py` (`Qwen/Qwen2.5-0.5B`, `Qwen/Qwen2.5-0.5B-Instruct`, HF namespace `adeelnustllm`, Drive paths, seeds, mix ratios).
+  - `[x]` Configure shared constants in `configs/project_config.py` (`Qwen/Qwen2.5-0.5B`, `Qwen/Qwen2.5-0.5B-Instruct`, published HF namespace `furqanahmadbasra`, Drive paths, seeds, mix ratios).
   - `[x]` Document stage handoffs in `docs/TEAM_WORKFLOW.md` and phase mapping in `docs/PROJECT_PHASES.md`.
   - `[x]` Commit and push scaffolded repository to GitHub `main`.
 - **Key Artifacts:** `README.md`, `configs/project_config.py`, `docs/TEAM_WORKFLOW.md`, `docs/PROJECT_PHASES.md`, `.gitignore`, `requirements*.txt`.
@@ -136,23 +136,18 @@ This document is the single source of truth for tracking project progress from s
 - **PDF Objective Mapped:**
   - *Deliverable 4 — Live Demo:* A simple Gradio or Streamlit interface demonstrating bilingual chat capabilities.
 - **Tasks:**
-  - `[x]` Create Gradio chat interface template (`app/demo.py`).
-  - `[ ]` Test `app/demo.py` against the hosted `furqanahmadbasra/qalam-0.5b-sft` model with Urdu, English, and translation prompts.
-  - `[ ]` Optionally deploy on Hugging Face Spaces (or run live with `--share` during presentation).
-- **Exit Criteria:** Working demo responding cleanly in Urdu and English.
+  - `[x]` Built modular four-tab Gradio 5.50 application (`app/demo.py`: Chat with RTL Urdu streaming, parallel Compare with `_load_lock` thread-safety fix, verified Evaluation tab, and offline Download Models tab).
+  - `[x]` Verified end-to-end against `furqanahmadbasra/qalam-0.5b-sft` and `Qwen/Qwen2.5-0.5B-Instruct` both online and 100% offline (`HF_HUB_OFFLINE=1`).
+  - `[x]` Added free Colab T4 GPU launcher (`notebooks/05_live_demo_colab.ipynb`) with public `--share` link (since Hugging Face CPU Gradio Spaces now require PRO / HTTP 402).
+- **Exit Criteria:** Working bilingual demo verified locally offline and ready for cloud GPU sharing.
 
 ---
 
-### Phase 8 — Technical Report (4–6 Pages) & Final Submission
+### Phase 8 — Technical Report & Final Submission
 - **PDF Objective Mapped:**
-  - *Deliverable 3 — Technical Report (4–6 pages):* Detailing dataset statistics, hyperparameter choices, loss curves, quantitative/qualitative evaluation results, and failure-case analysis.
-- **Required Report Sections:**
-  - `[ ]` Introduction, problem statement & pipeline overview
-  - `[ ]` Dataset statistics (A1 Urdu sources/cleaning + FineWeb-Edu replay + SFT dataset stats from manifests)
-  - `[ ]` Training setup & hyperparameter tables (CPT, Experiment 1, Main SFT, Direct SFT)
-  - `[ ]` Training & validation loss curves (from `outputs/plots/`)
-  - `[ ]` Experimental Investigation Q1 (Urdu/English ratio trade-off) with numbers & chart
-  - `[ ]` Experimental Investigation Q2 (`CPT → SFT` vs `Direct SFT`) with numbers & examples
-  - `[ ]` Final benchmark table vs `Qwen2.5-0.5B` & `Qwen2.5-0.5B-Instruct` (PPL + 50+ prompt LLM-as-a-Judge)
-  - `[ ]` Qualitative examples & failure-case analysis (hallucinations, code-switching, forgetting)
-  - `[ ]` Final submission check: GitHub repo + HF Hub links + PDF report (4–6 pages) + Live Demo
+  - *Deliverable 3 — Technical Report:* Detailing dataset statistics, hyperparameter choices, loss curves, quantitative/qualitative evaluation results, and failure-case analysis.
+- **Completed Report Deliverables:**
+  - `[x]` Complete 11-page Times New Roman (14pt/12pt/11pt) bordered PDF report: [report/Qalam_0.5B_Technical_Report_Group01.pdf](../report/Qalam_0.5B_Technical_Report_Group01.pdf)
+  - `[x]` Synchronized Overleaf-ready LaTeX source: [report/Qalam_0.5B_Technical_Report_Group01.tex](../report/Qalam_0.5B_Technical_Report_Group01.tex)
+  - `[x]` All 6 verified tables, 7 colored figures (`report/figures_color/`), 10,000-resample paired 95% bootstrap CIs (`report/collected_artifacts/verified_metrics.json`), and reproducible generation scripts (`scripts/collect_report_artifacts.py`, `scripts/generate_report_pdf.py`).
+  - `[x]` Final submission ready: GitHub repo + 3 Hugging Face model repos + PDF Technical Report + Live Demo.

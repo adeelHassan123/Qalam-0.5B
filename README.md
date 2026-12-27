@@ -1,16 +1,148 @@
 # Qalam-0.5B: Bilingual (Urdu–English) Compact Language Model
 
-Adapting **`Qwen/Qwen2.5-0.5B`** (base model) into a bilingual **Urdu–English** instruction-following assistant via a reproducible two-stage post-pretraining pipeline:
+**Large Language Models — Group 01 | SEECS, NUST**
+**Members:** Furqan Ahmed Basra (462974) · Adeel Hassan (468032) · Abdullah Asim (455340) · Abdul Mueed Waheed (465494)
+**Instructor:** Ma'am Naima Altaf
 
-1. **Stage 1 — Data Curation & Preprocessing (`DONE`):** Cleaned Urdu corpus (from Assignment 1) + **FineWeb-Edu** English replay buffer (`25%`, inside the 20–30% requirement), mixed by **exact Qwen2.5 token counts**, plus bilingual ChatML SFT instruction data (`28,500` train / `1,500` val rows).
-2. **Stage 2 — Continual Pre-Training (CPT) & Experiment 1 (`DONE`):** LoRA CPT (`r=32, alpha=64`) on `Qwen/Qwen2.5-0.5B`, controlled **Experiment 1** (`100/0`, `75/25`, `50/50` at 15M tokens), and **Main CPT** (`75/25` at 50M tokens — Urdu Val PPL dropped **`12.602 → 4.412`**, **−65.0%**, while English stayed at **`13.702`**). Full details in **[STAGE2.md](STAGE2.md)**.
-3. **Stage 3 — Supervised Fine-Tuning (SFT) & Experiment 2 (`DONE — Fixed v2`):** Controlled ChatML LoRA SFT (`28,500` train / `1,500` val rows, 2 epochs, `1,782` steps) with **`--train-chat-tokens`** (`trainable_token_indices=[151644, 151645]`) comparing **`CPT → SFT` (`Qalam-0.5B`)** vs. **`Direct SFT` (No CPT)**. `CPT → SFT` beat `Direct SFT` by **−45.0% Urdu Val PPL** (`5.496` vs. `9.999`), beat official `Qwen2.5-0.5B-Instruct` (`13.655`) by **−59.8%**, achieved **`0%` stray turn endings**, and preserved English (`14.818` vs. `14.513`). Full details in **[STAGE3.md](STAGE3.md)** and **[BUG_IN_STAGE_3_AND_4.md](BUG_IN_STAGE_3_AND_4.md)**.
-4. **Stage 4 — Evaluation, LLM-as-a-Judge & Hugging Face Hosting (`DONE`):** Evaluated all 4 models (`Base`, `Instruct`, `Direct SFT`, `Qalam-0.5B`) on **60 balanced bilingual prompts** (QA, Summarization, Translation) using Groq **`openai/gpt-oss-120b`** (1–5 rubric). **`Qalam-0.5B` scored `3.396` vs. official `Qwen2.5-0.5B-Instruct`'s `2.762` (`+0.634`, winning 39–9)**, nearly doubled `Instruct` in Urdu (`2.675` vs. `1.442`), beat `Instruct` in English (`4.117` vs. `4.083`, zero forgetting), and led all models in bilingual Translation (`3.075`). Full details in **[STAGE4.md](STAGE4.md)**.
+Adapting **`Qwen/Qwen2.5-0.5B`** (494M parameters, Byte-Level BPE tokenizer with 151,665 active tokens) into a compact bilingual **Urdu–English** assistant via a controlled four-stage pipeline:
 
-### Hosted Model Weights (Hugging Face Hub)
-- **Main Final Model (`CPT → SFT`):** https://huggingface.co/furqanahmadbasra/qalam-0.5b-sft
-- **Stage 2 CPT Model (`50M, 75/25`):** https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt
-- **Exp 2 Baseline (`Direct SFT`, No CPT):** https://huggingface.co/furqanahmadbasra/qalam-0.5b-direct-sft
+| Stage | Summary & Key Verified Outcome | Documentation |
+| :--- | :--- | :--- |
+| **Stage 1 — Data Curation** | Cleaned A1 Urdu corpus + `FineWeb-Edu` English replay, mixed by **exact Qwen2.5 token counts** (`15M` Exp 1 mixes + `50M` 75/25 Main CPT) + `28,500`/`1,500` ChatML SFT splits. | **[STAGE1.md](STAGE1.md)** |
+| **Stage 2 — CPT & Exp 1 (Q1)** | LoRA CPT (`r=32, alpha=64`). Matched 15M ablation proved `75/25` is optimal (`+0.06%` EN drift vs. `+8.73%` at `100/0`). Scaling `75/25` to 50M cut Urdu Val PPL **`12.602 → 4.412` (−65.0%)** with only `+1.85%` EN drift (`13.702`). | **[STAGE2.md](STAGE2.md)** |
+| **Stage 3 — SFT & Exp 2 (Q2)** | Controlled `CPT → SFT` vs. `Direct SFT` (`28.5K` rows, 2 epochs). Fixed base-model `<\|im_end\|>` bug via `--train-chat-tokens` (`1,792` extra weights; near-duplicates `2,256 → 1`), dropping stray artifacts `68% → 0%` and Urdu SFT loss `0.8904 → 0.6084`. | **[STAGE3.md](STAGE3.md)** · **[BUG_IN_STAGE_3_AND_4.md](BUG_IN_STAGE_3_AND_4.md)** |
+| **Stage 4 — Evaluation & Hosting** | Graded all 4 models on **60 contamination-checked prompts** (`openai/gpt-oss-120b`, 1–5 rubric): **`Qalam-0.5B` = `3.396`** vs. Official `Instruct` = `2.763` (**39–9 wins**, `+0.633`, 95% CI `[+0.371, +0.904]`), zero EN forgetting (`4.117`), **#1 on Translation (`3.075`)**, and **−45.0% Urdu PPL** vs. `Direct SFT`. | **[STAGE4.md](STAGE4.md)** |
+
+---
+
+## Key Project Deliverables & Links
+
+- **GitHub Repository:** https://github.com/furqanahmadbasra/llm_project_sem7
+- **Technical Report (11-Page PDF + LaTeX):**
+  - PDF: [report/Qalam_0.5B_Technical_Report_Group01.pdf](report/Qalam_0.5B_Technical_Report_Group01.pdf)
+  - LaTeX Source: [report/Qalam_0.5B_Technical_Report_Group01.tex](report/Qalam_0.5B_Technical_Report_Group01.tex)
+- **Hosted Model Weights (Public on Hugging Face Hub):**
+  - **Main Final Model (`CPT → SFT`):** https://huggingface.co/furqanahmadbasra/qalam-0.5b-sft
+  - **Stage 2 CPT Model (`50M, 75/25`):** https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt
+  - **Exp 2 Baseline (`Direct SFT`, No CPT):** https://huggingface.co/furqanahmadbasra/qalam-0.5b-direct-sft
+- **Interactive Bilingual Demo:** [app/demo.py](app/demo.py) (local/offline CPU & GPU) · [notebooks/05_live_demo_colab.ipynb](notebooks/05_live_demo_colab.ipynb) (free Colab T4 GPU with public link)
+
+---
+
+## How to Run This Project
+
+### 1. Clone & Set Up Environment (Python 3.12)
+
+```bash
+git clone https://github.com/furqanahmadbasra/llm_project_sem7.git
+cd llm_project_sem7
+```
+
+Create a virtual environment and install **one** requirements file matching your machine:
+
+| Machine / Use Case | Requirements File |
+| :--- | :--- |
+| Laptop or desktop without an NVIDIA GPU | `requirements-cpu.txt` |
+| NVIDIA GPU (CUDA 12.8 compatible) | `requirements-nvidia.txt` |
+| Stage 1 preprocessing only | `requirements-preprocess.txt` |
+
+```bash
+# Using venv + pip (works on Windows PowerShell, macOS, and Linux)
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# Linux / macOS:      source .venv/bin/activate
+pip install -r requirements-cpu.txt
+```
+
+*(Optional)* Copy `.env.example` to `.env` if you plan to run Stage 4 LLM-as-a-Judge grading or push to Hugging Face Hub. Never commit `.env`.
+
+---
+
+### 2. Run the Live Bilingual Demo (Fastest Way to Try Qalam-0.5B)
+
+#### Option A — Run Locally on Your Machine (CPU or GPU, Online or Offline)
+```bash
+python -m app.demo --preload --port 7860
+```
+Then open **`http://127.0.0.1:7860`** in your browser.
+- **First run:** Downloads `furqanahmadbasra/qalam-0.5b-sft` (~942 MB) once into cache/local storage.
+- **Offline mode:** Use the **Download models** tab inside the app (or run `python -m app.download_models qalam instruct`) to save checkpoints under `downloads/models/`. After that, the app runs 100% offline (`HF_HUB_OFFLINE=1`).
+- **Four built-in tabs:** **Chat** (streaming RTL Urdu + English), **Compare** (parallel side-by-side streaming of any two models), **Evaluation** (verified Stage 2–4 metrics & charts), and **Download models**.
+- Full app options (remote Hugging Face Inference Endpoints, Colab bridge) are documented in **[app/README.md](app/README.md)**.
+
+#### Option B — Run on Free Google Colab T4 GPU (Fastest Streaming + Public Link)
+Open **[notebooks/05_live_demo_colab.ipynb](notebooks/05_live_demo_colab.ipynb)** in Google Colab, select a **T4 GPU** runtime, and click **Run all**. It clones this repo, loads `furqanahmadbasra/qalam-0.5b-sft` on GPU, and prints a public `https://....gradio.live` link.
+
+---
+
+### 3. Reproduce the Training & Evaluation Pipeline (Stages 1–4)
+
+Each stage can be run either from the command line or via its Colab notebook in `notebooks/`:
+
+#### Stage 1 — Data Audit, CPT Mixes & SFT Dataset ([STAGE1.md](STAGE1.md))
+```bash
+python -m src.preprocess.audit_urdu_corpus --a1-dir "data/text_data" --out outputs/metrics/urdu_corpus_audit.json
+python -m src.preprocess.build_cpt_datasets --a1-dir "data/text_data" --out-dir "qalam_data/cpt"
+python -m src.preprocess.prepare_sft_dataset --out-dir "qalam_data/sft"
+```
+
+#### Stage 2 — Continual Pre-Training & Experiment 1 ([STAGE2.md](STAGE2.md))
+```bash
+python -m src.train.train_cpt \
+  --train-file "qalam_data/cpt/cpt_main_ur75_en25_50m.jsonl" \
+  --val-ur-file "qalam_data/cpt/val_ur.jsonl" \
+  --val-en-file "qalam_data/cpt/val_en.jsonl" \
+  --output-dir "checkpoints/cpt_main_ur75_en25" \
+  --run-name "cpt_main_ur75_en25" --merge-and-save
+```
+*(Or run [notebooks/02_cpt_training_colab.ipynb](notebooks/02_cpt_training_colab.ipynb) on Colab T4/L4.)*
+
+#### Stage 3 — Supervised Fine-Tuning & Experiment 2 ([STAGE3.md](STAGE3.md))
+Always pass `--train-chat-tokens` when fine-tuning a raw `Qwen2.5` base model (see [BUG_IN_STAGE_3_AND_4.md](BUG_IN_STAGE_3_AND_4.md)):
+```bash
+# Main Qalam-0.5B (CPT -> SFT)
+python -m src.train.train_sft \
+  --base-model "checkpoints/cpt_main_ur75_en25/merged" \
+  --train-file "qalam_data/sft/sft_train.jsonl" \
+  --val-file "qalam_data/sft/sft_val.jsonl" \
+  --output-dir "checkpoints/qalam_cpt_sft" \
+  --run-name "cpt_plus_sft" --train-chat-tokens --merge-and-save
+
+# Experiment 2 Baseline (Direct SFT, No CPT)
+python -m src.train.train_sft \
+  --base-model "Qwen/Qwen2.5-0.5B" \
+  --train-file "qalam_data/sft/sft_train.jsonl" \
+  --val-file "qalam_data/sft/sft_val.jsonl" \
+  --output-dir "checkpoints/qalam_direct_sft" \
+  --run-name "direct_sft" --train-chat-tokens --merge-and-save
+```
+*(Or run [notebooks/03_sft_training_colab.ipynb](notebooks/03_sft_training_colab.ipynb) on Colab L4/A100.)*
+
+#### Stage 4 — Perplexity & LLM-as-a-Judge Evaluation ([STAGE4.md](STAGE4.md))
+```bash
+# Held-out Urdu & English perplexity
+python -m src.eval.eval_perplexity \
+  --model-path "furqanahmadbasra/qalam-0.5b-sft" \
+  --eval-files "qalam_data/cpt/val_ur.jsonl" "qalam_data/cpt/val_en.jsonl" "qalam_data/cpt/test_ur.jsonl" \
+  --out outputs/metrics/ppl_qalam_sft.json
+
+# 60-prompt bilingual LLM-as-a-Judge evaluation (requires JUDGE_API_KEY in env)
+python -m src.eval.eval_llm_judge \
+  --prompts data/eval/development.jsonl \
+  --model-path "furqanahmadbasra/qalam-0.5b-sft" \
+  --out outputs/metrics/judge_cpt_sft.json
+```
+*(Or run [notebooks/04_evaluation_colab.ipynb](notebooks/04_evaluation_colab.ipynb) on Colab.)*
+
+---
+
+### 4. Regenerate the Technical Report (PDF & LaTeX)
+
+```bash
+python scripts/collect_report_artifacts.py
+python scripts/generate_report_pdf.py
+```
+This refreshes [report/Qalam_0.5B_Technical_Report_Group01.pdf](report/Qalam_0.5B_Technical_Report_Group01.pdf) and [report/Qalam_0.5B_Technical_Report_Group01.tex](report/Qalam_0.5B_Technical_Report_Group01.tex) directly from the archived stage outputs.
 
 ---
 
@@ -18,132 +150,33 @@ Adapting **`Qwen/Qwen2.5-0.5B`** (base model) into a bilingual **Urdu–English*
 
 ```text
 Qalam-0.5B/
+├── README.md                         # Project overview & complete run instructions
+├── STAGE1.md                         # Stage 1 data curation, token stats & manifest guide
+├── STAGE2.md                         # Stage 2 CPT results, Experiment 1 (Q1) & Drive guide
+├── STAGE3.md                         # Stage 3 SFT results (Fixed v2), Experiment 2 (Q2)
+├── STAGE4.md                         # Stage 4 LLM-as-a-Judge results, failure analysis & HF links
+├── BUG_IN_STAGE_3_AND_4.md           # Root-cause postmortem of the <|im_end|> stop-token fix
+├── DRIVE.md                          # Complete Google Drive folder map (LLM-Project/)
 ├── configs/
-│   └── project_config.py             # Shared IDs, relative paths, token budgets, ratios, LoRA defaults
-├── docs/
-│   ├── PROJECT_PHASES.md             # End-to-end phases mapped to project objectives & checklist
-│   ├── TEAM_WORKFLOW.md              # Stage-by-stage workflow & exact file handoff contract
-│   └── Semester Project.pdf          # Project specification
+│   └── project_config.py             # Shared model IDs, paths, token budgets, ratios, LoRA defaults
 ├── src/
 │   ├── chat_output.py                # ChatML stop-token decoding & ending diagnostics
-│   ├── preprocess/
-│   │   ├── normalize.py              # Urdu Unicode + residual HTML/control-char cleaner
-│   │   ├── audit_urdu_corpus.py      # Deep audit + Qwen2.5 token stats for A1 Urdu corpus
-│   │   ├── build_cpt_datasets.py     # Streams FineWeb-Edu EN & builds exact token-mixed CPT JSONLs
-│   │   └── prepare_sft_dataset.py    # Bilingual Urdu+EN ChatML SFT dataset builder
-│   ├── train/
-│   │   ├── train_cpt.py              # Reusable LoRA/QLoRA CPT trainer + loss curve logger
-│   │   └── train_sft.py              # Reusable ChatML SFT trainer + --train-chat-tokens fix
-│   └── eval/
-│       ├── eval_perplexity.py        # Held-out Urdu & English PPL benchmark
-│       ├── eval_llm_judge.py         # LLM-as-a-Judge (Groq multi-key rotation & Gemini)
-│       ├── build_benchmark.py        # Optional 300-prompt audited benchmark builder
-│       └── audit_benchmark.py        # Contamination & SHA-256 audit
+│   ├── preprocess/                   # normalize.py, audit_urdu_corpus.py, build_cpt_datasets.py, prepare_sft_dataset.py
+│   ├── train/                        # train_cpt.py, train_sft.py (--train-chat-tokens)
+│   └── eval/                         # eval_perplexity.py, eval_llm_judge.py, build_benchmark.py, audit_benchmark.py
+├── app/                              # Modular Gradio 5.50 bilingual demo (Chat, Compare, Evaluation, Download)
 ├── notebooks/
 │   ├── 01_prepare_cpt_data_colab.ipynb
 │   ├── 02_cpt_training_colab.ipynb
 │   ├── 03_sft_training_colab.ipynb
-│   ├── 04_evaluation_colab.ipynb     # All-in-one Stage 4 evaluation, grading & HF publishing
-│   └── runned_stages_all/            # Archived executed Stage 2, 3, 4 runs & diagnostics
-├── DRIVE.md                          # Complete Google Drive directory map (qalam_data, checkpoints, outputs)
-├── STAGE2.md                         # Stage 2 CPT summary, Exp 1 results & Drive guide
-├── STAGE3.md                         # Stage 3 SFT summary (Fixed v2), Exp 2 results & Drive guide
-├── STAGE4.md                         # Stage 4 LLM-as-a-Judge results, interpretation & HF links
-├── BUG_IN_STAGE_3_AND_4.md           # Root-cause postmortem & before/after proof of the <|im_end|> fix
-├── data/
-│   └── eval/                         # Evaluation prompt templates, manifests & benchmark README
-├── app/
-│   └── demo.py                       # Gradio bilingual chat UI
-├── outputs/
-│   ├── logs/                         # Training logs
-│   ├── metrics/                      # Audit JSONs, PPL, Judge scores
-│   └── plots/                        # Loss curves & comparison charts
-├── report/                           # 4–6 page Technical Report & figures
-├── requirements-preprocess.txt       # Lightweight Stage 1 deps
-├── requirements-common.txt           # Shared dependencies for both hardware options
-├── requirements-cpu.txt              # CPU-only PyTorch
-├── requirements-nvidia.txt           # CUDA PyTorch and bitsandbytes
-└── .env.example                      # Safe env template (never commit .env!)
+│   ├── 04_evaluation_colab.ipynb
+│   ├── 05_live_demo_colab.ipynb      # Free Colab T4 GPU live demo runner (--share)
+│   └── runned_stages_all/            # Archived executed notebooks & verified evaluation bundles
+├── scripts/                          # collect_report_artifacts.py, generate_report_pdf.py, deploy_hf_space.py
+├── report/                           # Final 11-page PDF, Overleaf-ready .tex, figures & verified_metrics.json
+├── outputs/                          # Verified logs, metrics CSVs/JSONs & plots
+├── data/eval/                        # Evaluation prompt templates, manifests & contamination audit README
+└── docs/                             # PROJECT_PHASES.md, TEAM_WORKFLOW.md & project specification
 ```
 
-> **Important:** Raw/processed datasets, model weights, checkpoints, and `.env` secrets are **gitignored**. Large training data and checkpoints live on Google Drive (`LLM-Project/`) and verified final models are hosted on Hugging Face Hub under **`furqanahmadbasra`**.
-
----
-
-## Quick Setup
-
-Choose **one** file for a fresh Python 3.12 environment. Run commands from the repository root.
-
-| Use case | Requirements file |
-| --- | --- |
-| Laptop or desktop without an NVIDIA GPU | `requirements-cpu.txt` |
-| NVIDIA GPU with a CUDA 12.8 compatible driver | `requirements-nvidia.txt` |
-| Stage 1 preprocessing only, on any machine | `requirements-preprocess.txt` |
-
-```bash
-uv venv --python 3.12
-uv pip install -r requirements-cpu.txt
-```
-
-Copy `.env.example` → `.env` for local runs (never commit API keys!).
-
----
-
-## End-to-End Pipeline Commands
-
-### Stage 1 — Data Audit & CPT Dataset Build
-```bash
-python -m src.preprocess.audit_urdu_corpus --a1-dir "data/text_data" --out outputs/metrics/urdu_corpus_audit.json
-python -m src.preprocess.build_cpt_datasets --a1-dir "data/text_data" --out-dir "qalam_data/cpt"
-python -m src.preprocess.prepare_sft_dataset --out-dir "qalam_data/sft"
-```
-
-### Stage 2 — CPT & Experiment 1
-```bash
-python -m src.train.train_cpt \
-  --train-file "../drive/MyDrive/LLM-Project/qalam_data/cpt/cpt_main_ur75_en25_50m.jsonl" \
-  --val-ur-file "../drive/MyDrive/LLM-Project/qalam_data/cpt/val_ur.jsonl" \
-  --val-en-file "../drive/MyDrive/LLM-Project/qalam_data/cpt/val_en.jsonl" \
-  --output-dir "../drive/MyDrive/LLM-Project/checkpoints/cpt_main_ur75_en25" \
-  --run-name "cpt_main_ur75_en25" --merge-and-save
-```
-
-### Stage 3 — SFT & Experiment 2 (with `--train-chat-tokens` fix)
-```bash
-# CPT -> SFT (Main Qalam-0.5B)
-python -m src.train.train_sft \
-  --base-model "../drive/MyDrive/LLM-Project/checkpoints/cpt_main_ur75_en25/merged" \
-  --train-file "../drive/MyDrive/LLM-Project/qalam_data/sft/sft_train.jsonl" \
-  --val-file "../drive/MyDrive/LLM-Project/qalam_data/sft/sft_val.jsonl" \
-  --output-dir "../drive/MyDrive/LLM-Project/checkpoints/qalam_cpt_sft" \
-  --run-name "cpt_plus_sft" --train-chat-tokens --merge-and-save
-
-# Direct SFT baseline (Experiment 2: no CPT)
-python -m src.train.train_sft \
-  --base-model "Qwen/Qwen2.5-0.5B" \
-  --train-file "../drive/MyDrive/LLM-Project/qalam_data/sft/sft_train.jsonl" \
-  --val-file "../drive/MyDrive/LLM-Project/qalam_data/sft/sft_val.jsonl" \
-  --output-dir "../drive/MyDrive/LLM-Project/checkpoints/qalam_direct_sft" \
-  --run-name "direct_sft" --train-chat-tokens --merge-and-save
-```
-
-### Stage 4 — Evaluation & Live Demo
-```bash
-python -m src.eval.eval_llm_judge \
-  --prompts data/eval/development.jsonl \
-  --model-path "furqanahmadbasra/qalam-0.5b-sft" \
-  --out outputs/metrics/judge_cpt_sft.json
-
-python app/demo.py --model-path "furqanahmadbasra/qalam-0.5b-sft"
-```
-
----
-
-## Project Deliverables
-1. **Code Repository:** `https://github.com/furqanahmadbasra/llm_project_sem7`
-2. **Model Weights (Live on Hugging Face Hub):**
-   - https://huggingface.co/furqanahmadbasra/qalam-0.5b-sft
-   - https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt
-   - https://huggingface.co/furqanahmadbasra/qalam-0.5b-direct-sft
-3. **Technical Report (4–6 pages):** Inside `report/`
-4. **Live Demo:** Gradio interface in [app/demo.py](app/demo.py)
+> **Note:** Large raw datasets, model weights, local caches (`downloads/`), and `.env` secrets are gitignored. All three final models are publicly hosted on Hugging Face under **`furqanahmadbasra`**, and full intermediate archives live on Google Drive (`LLM-Project/`, mapped in [DRIVE.md](DRIVE.md)).

@@ -8,14 +8,16 @@ Modular Gradio web application for **Qalam-0.5B** (`furqanahmadbasra/qalam-0.5b-
 app/
 ├── demo.py                  # Main entrypoint (python -m app.demo)
 ├── config.py                # Model registry, curated bilingual prompts & chart path
-├── inference.py             # Lazy-cached ModelManager + TextIteratorStreamer generator
-├── remote.py                # Streaming Hugging Face and Colab inference
+├── inference.py             # Thread-safe lazy ModelManager (_load_lock) + TextIteratorStreamer
+├── remote.py                # Streaming Hugging Face Endpoint and Colab bridge inference
+├── download_models.py       # Offline model downloader (downloads/models/)
 ├── theme.py                 # Bridges Gradio components to the shared theme tokens
-├── styles.css               # Charcoal and lavender tokens, Urdu typography, responsive layouts
+├── styles.css               # Charcoal and lavender tokens, Urdu RTL typography, responsive layouts
 └── tabs/
     ├── chat_tab.py          # Tab 1: Streaming Urdu/English chat + controls + live telemetry
-    ├── compare_tab.py       # Tab 2: Live side-by-side comparison on identical prompts
-    └── benchmark_tab.py     # Tab 3: Verified Perplexity, Stage 4 LLM-as-a-Judge & tasks.png
+    ├── compare_tab.py       # Tab 2: Concurrent side-by-side comparison on identical prompts
+    ├── benchmark_tab.py     # Tab 3: Verified Perplexity, Stage 4 LLM-as-a-Judge & tasks.png
+    └── download_tab.py      # Tab 4: One-click offline model downloader & saved paths
 ```
 
 ## Run Locally

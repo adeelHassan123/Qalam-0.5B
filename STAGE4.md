@@ -158,5 +158,12 @@ Every output is saved on Drive at `LLM-Project/stage4_eval_outputs/development_f
 | **`scores.csv`** | Tidy 240-row numeric score table for plotting or statistical tests. |
 | **`generation_checks.csv`** | Truncation, empty, known trailing ending, and graded counts per model. |
 | **`tasks.png`** | Publication-ready horizontal bar chart comparing all 4 models across QA, Summarization, and Translation. |
+
+---
+
+## 6. Final Deliverables Built From Stage 4
+- **Live Bilingual Demo:** [app/README.md](app/README.md) (`python -m app.demo --preload` locally/offline) and [notebooks/05_live_demo_colab.ipynb](notebooks/05_live_demo_colab.ipynb) (free Colab T4 GPU).
+- **Final Technical Report:** [report/Qalam_0.5B_Technical_Report_Group01.pdf](report/Qalam_0.5B_Technical_Report_Group01.pdf) and Overleaf-ready [report/Qalam_0.5B_Technical_Report_Group01.tex](report/Qalam_0.5B_Technical_Report_Group01.tex).
+- **Stage Guides:** [STAGE1.md](STAGE1.md) · [STAGE2.md](STAGE2.md) · [STAGE3.md](STAGE3.md) · [STAGE4.md](STAGE4.md) · [BUG_IN_STAGE_3_AND_4.md](BUG_IN_STAGE_3_AND_4.md).
 | **`judge_{base,instruct,direct_sft,cpt_sft}.json`** | Full raw audit logs with `token_ids`, `raw_response`, `response`, `stop_reason`, `settings`, and `grading` rubric metadata. |
 | **`review_cases.json` & `run.json`** | Flagged truncation/artifact cases + exact GPU, library versions, checkpoint paths, and SHA-256 prompt/code hashes. |

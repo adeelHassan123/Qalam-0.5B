@@ -154,17 +154,16 @@ LLM-Project/stage2_cpt_outputs/
 | Output | Where It Is | Used For |
 | :--- | :--- | :--- |
 | `checkpoints/cpt_main_ur75_en25/merged/` | Google Drive | **Stage 3 (SFT):** Input `--base-model` for `CPT → SFT` in `notebooks/03_sft_training_colab.ipynb` |
-| `checkpoints/.../cpt_main_ur75_en25/{adapter, merged}` | Google Drive | **Stage 4 (HF Hub):** Optional upload to `adeelnustllm/qalam-0.5b-cpt` |
+| `checkpoints/.../cpt_main_ur75_en25/{adapter, merged}` | Google Drive | **Stage 4 (HF Hub):** Published at [`furqanahmadbasra/qalam-0.5b-cpt`](https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt) |
 | `05_stage2_complete_bundle_*.zip` | Google Drive `zips/` | **GitHub + Technical Report:** Contains every loss CSV, PNG plot, PPL JSON, qualitative check, and comparison table |
 | `exp1_ratio_tradeoff_*.png` + `stage2_results_table.md` | Inside `05_stage2_comparison_summary_*/` | **Technical Report:** Directly answers Required Investigation Q1 |
 | `qualitative_base_vs_cpt.json` | Inside `04_main_cpt_*/metrics/` | **Technical Report:** Qualitative examples & base-model failure-case analysis |
 
 ---
 
-## 5. Next Step for Anyone Continuing This Project (Stage 3 — SFT)
+## 5. Handoff to Stage 3 & Project Completion
 
-Stage 2 is completely finished. To start **Stage 3 (Supervised Fine-Tuning & Experiment 2)**:
-1. Open [notebooks/03_sft_training_colab.ipynb](notebooks/03_sft_training_colab.ipynb) on Colab GPU.
-2. Train **`CPT → SFT`** using `--base-model /content/drive/MyDrive/LLM-Project/checkpoints/cpt_main_ur75_en25/merged` on `LLM-Project/qalam_data/sft/{sft_train.jsonl, sft_val.jsonl}`.
-3. Train **`Direct SFT`** using `--base-model Qwen/Qwen2.5-0.5B` on the **exact same SFT dataset & hyperparameters** (answers Investigation Question 2).
-4. *(Note: `src/train/train_sft.py` currently uses `warmup_ratio=0.05` — update it to integer `warmup_steps` before running on Colab's `transformers v5`, just like we fixed in `train_cpt.py`.)*
+Stage 2's canonical merged checkpoint (`checkpoints/cpt_main_ur75_en25/merged/`) was handed directly into **Stage 3 (Supervised Fine-Tuning & Experiment 2)** and is also publicly hosted at [`furqanahmadbasra/qalam-0.5b-cpt`](https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt).
+
+- **Stage 3 results & `--train-chat-tokens` fix:** See **[STAGE3.md](STAGE3.md)** and **[BUG_IN_STAGE_3_AND_4.md](BUG_IN_STAGE_3_AND_4.md)**.
+- **Stage 4 LLM-as-a-Judge evaluation & final comparison:** See **[STAGE4.md](STAGE4.md)**.

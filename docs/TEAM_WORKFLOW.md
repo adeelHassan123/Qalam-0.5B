@@ -11,10 +11,10 @@ For the complete end-to-end phase tracker mapped to every objective in `docs/Sem
   - `qalam_data/cpt/` — Ready-to-use CPT JSONL datasets, validation/test sets, and `dataset_manifest.json`.
   - `qalam_data/sft/` — Ready-to-use bilingual ChatML SFT JSONLs (`sft_train.jsonl`, `sft_val.jsonl`) and `sft_manifest.json`.
   - `checkpoints/` — LoRA adapters & merged models saved during Colab/Kaggle runs.
-- **Hugging Face Hub (`adeelnustllm`):**
-  - `adeelnustllm/qalam-0.5b-cpt`
-  - `adeelnustllm/qalam-0.5b-sft`
-  - `adeelnustllm/qalam-0.5b-direct-sft`
+- **Hugging Face Hub (`furqanahmadbasra` — Live & Public):**
+  - `https://huggingface.co/furqanahmadbasra/qalam-0.5b-sft` (Main CPT → SFT model)
+  - `https://huggingface.co/furqanahmadbasra/qalam-0.5b-cpt` (Stage 2 50M 75/25 CPT model)
+  - `https://huggingface.co/furqanahmadbasra/qalam-0.5b-direct-sft` (Experiment 2 Direct SFT baseline)
 
 > **Git Tip:** Use feature branches per stage (e.g., `feat/data-prep`, `feat/cpt`, `feat/sft`, `feat/eval-demo`) and open pull requests into `main`. Never commit large datasets, model checkpoints, or `.env` secrets.
 
@@ -46,24 +46,24 @@ For the complete end-to-end phase tracker mapped to every objective in `docs/Sem
      Record Urdu PPL & English PPL on `val_ur.jsonl` and `val_en.jsonl` for every run.
   2. **Main CPT run:** Train on `cpt_main_ur75_en25_50m.jsonl` (or the winning ratio from Experiment 1), save LoRA adapter and merged checkpoint.
 - **Hands over:**
-  - Merged CPT checkpoint path on Drive (and optionally `adeelnustllm/qalam-0.5b-cpt` on Hugging Face Hub).
-  - Train/val loss CSVs & plots in `outputs/logs/` and `outputs/plots/`.
+  - Merged CPT checkpoint path on Drive (`checkpoints/cpt_main_ur75_en25/merged`) and on Hugging Face Hub (`furqanahmadbasra/qalam-0.5b-cpt`).
+  - Train/val loss CSVs & plots in `outputs/logs/` and `outputs/plots/` (documented in [../STAGE2.md](../STAGE2.md)).
   - Experiment 1 summary table (Urdu PPL vs. English PPL across mix ratios).
 
-### Stage 3 — Supervised Fine-Tuning (SFT) & Experiment 2
-- **Starts from:** Merged CPT checkpoint, `Qwen/Qwen2.5-0.5B` (base), `qalam_data/sft/{sft_train.jsonl, sft_val.jsonl}`, `src/train/train_sft.py`, and `notebooks/03_sft_training_colab.ipynb`.
+### Stage 3 — Supervised Fine-Tuning (SFT) & Experiment 2 ([STAGE3.md](../STAGE3.md))
+- **Starts from:** Merged CPT checkpoint, `Qwen/Qwen2.5-0.5B` (base), `qalam_data/sft/{sft_train.jsonl, sft_val.jsonl}`, `src/train/train_sft.py` (with `--train-chat-tokens`), and `notebooks/03_sft_training_colab.ipynb`.
 - **Runs:**
-  1. **Main SFT (`CPT → SFT`):** Fine-tune the merged CPT checkpoint using ChatML.
+  1. **Main SFT (`CPT → SFT`):** Fine-tune the merged CPT checkpoint using ChatML + `--train-chat-tokens`.
   2. **Experiment 2 (`Direct SFT`):** Fine-tune untouched `Qwen/Qwen2.5-0.5B` on the **exact same SFT dataset and hyperparameters**.
 - **Hands over:**
-  - Merged `qalam_cpt_sft` and `qalam_direct_sft` checkpoints (Drive + Hugging Face Hub).
-  - SFT train/val loss CSVs, plots, and hyperparameter records in `outputs/`.
+  - Merged `qalam_cpt_sft` and `qalam_direct_sft` checkpoints (Drive + Hugging Face Hub under `furqanahmadbasra`).
+  - SFT train/val loss CSVs, plots, and bug postmortem ([../BUG_IN_STAGE_3_AND_4.md](../BUG_IN_STAGE_3_AND_4.md)).
 
-### Stage 4 — Evaluation, Failure Analysis, Demo & Technical Report
+### Stage 4 — Evaluation, Failure Analysis, Demo & Technical Report ([STAGE4.md](../STAGE4.md))
 - **Starts from:** All 4 checkpoints (`Qwen2.5-0.5B`, `Qwen2.5-0.5B-Instruct`, `Direct SFT`, `CPT → SFT`) + `val_ur.jsonl`, `val_en.jsonl`, `test_ur.jsonl`.
 - **Produces:**
-  - Curated **50+ bilingual prompts** in `data/eval/bilingual_prompts.jsonl` (QA, summarization, translation; Urdu + English).
-  - Perplexity table (`src/eval/eval_perplexity.py`) and LLM-as-a-Judge results (`src/eval/eval_llm_judge.py`).
-  - Failure-case analysis (hallucinations, code-switching issues, English forgetting).
-  - Working Gradio chat interface (`app/demo.py`).
-  - Final **4–6 page Technical Report** in `report/`.
+  - Curated **60 bilingual prompts** (`development.jsonl`: QA, summarization, translation; 30 UR + 30 EN).
+  - Perplexity table (`src/eval/eval_perplexity.py`) and LLM-as-a-Judge results (`src/eval/eval_llm_judge.py` with Groq `openai/gpt-oss-120b`).
+  - Failure-case analysis (0.5B Urdu QA hallucinations, code-switching, English forgetting, `<|im_end|>` fix).
+  - Modular Gradio bilingual app (`app/demo.py`) + Colab T4 launcher (`notebooks/05_live_demo_colab.ipynb`).
+  - Final **Technical Report** ([../report/Qalam_0.5B_Technical_Report_Group01.pdf](../report/Qalam_0.5B_Technical_Report_Group01.pdf) and `.tex`).
