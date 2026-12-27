@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "language": "EN",
+    "task": "Arithmetic",
+    "prompt": "A shop has 24 notebooks. It sells 9 and receives 6 more. How many are left? Give only the number.",
+    "qalam": "The shop has 15 notebooks left.",
+    "instruct": "17",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 9 tokens in 9.9s (0.9 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 2 tokens in 4.2s (0.5 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 2,
+    "language": "EN",
+    "task": "Summarization",
+    "prompt": "Summarize in one sentence: The library used to close at 5 p.m. During exams it will close at 8 p.m. Monday to Friday. Weekend hours will stay the same.",
+    "qalam": "The library will close at 5 p.m. on Mondays and Fridays, and at 8 p.m. on weekends.",
+    "instruct": "The library's closing time has been adjusted from 5 p.m. on weekdays to 8 p.m. on weekends, with no change during exam periods.",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 25 tokens in 6.4s (3.9 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 32 tokens in 9.3s (3.5 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 3,
+    "language": "EN",
+    "task": "Translation to Urdu",
+    "prompt": "Translate into Urdu only: The first train arrived on time, but the second train was late.",
+    "qalam": "کل سفر کے لیے ایک چھٹی تھی، لیکن دوسرا چھٹی تھی اور اس نے بہت پہلے تھی۔",
+    "instruct": "1. \"کسی ہے کسی؟\" (Kseey ke kseey? ) - This is an informal way of asking about the arrival times of trains.\n2. \"اگر سالانه پیش آوری کرتا، اگر سالانه پیش آوری کرد، ما روزانه میں بھارت کو تاریخ دی۔\"",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 53 tokens in 25.7s (2.1 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 96 tokens in 35.9s (2.7 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 4,
+    "language": "EN",
+    "task": "Instruction following",
+    "prompt": "Return exactly two comma-separated items, with no other text: the capital of France and the capital of Japan.",
+    "qalam": "The capital of France is Paris and the capital of Japan is Tokyo.",
+    "instruct": "France, Japan",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 14 tokens in 6.6s (2.1 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 3 tokens in 3.9s (0.8 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 5,
+    "language": "EN",
+    "task": "Reasoning",
+    "prompt": "Ali is older than Sara. Sara is older than Zain. Who is youngest? Answer with only the name.",
+    "qalam": "Based on the information given, it is not possible to determine who is youngest without additional information.",
+    "instruct": "Zain",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 19 tokens in 7.4s (2.6 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 2 tokens in 3.3s (0.6 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 6,
+    "language": "UR",
+    "task": "Arithmetic",
+    "prompt": "ایک دکان میں 18 سیب تھے۔ 7 سیب فروخت ہوئے اور 4 نئے سیب آئے۔ اب کتنے سیب ہیں؟ صرف عدد لکھیں۔",
+    "qalam": "Reasoning: کل سیب:\n18\nفروخت سیب:\n7\nنئے سیب:\n4\nباقی سیب:\n18 - 7 + 4 = 15\nAnswer: 15 سیب",
+    "instruct": "اگر 18 سیب تھے، 7 سیب فروخت ہوئے اور 4 نئے سیب آئے جس کے لئے 25 سیب رہا ہے۔ اب کتنے سیب ہیں۔",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 58 tokens in 29.2s (2.0 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 72 tokens in 32.8s (2.2 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 7,
+    "language": "UR",
+    "task": "Summarization",
+    "prompt": "ایک جملے میں خلاصہ لکھیں: بارش کی وجہ سے پیر کو اسکول بند رہا۔ منگل کو کلاسیں معمول کے مطابق ہوں گی، لیکن کھیلوں کا مقابلہ جمعے کو ہوگا۔",
+    "qalam": "باقی جگہ پر بارش کی وجہ سے پیر کو اسکول بند رہا۔ منگل کو کلاسیں معمول کے مطابق ہوں گی، لیکن کھیلوں کا مقابلہ جمعے کو ہوگا۔",
+    "instruct": "بازیں کرتے ہیں۔ اپنے نامے ہے \"براس\"۔ اپنے نامے ہے \"پری\"۔ اپنے نامے ہے \"کلیسی\"۔ اپنے نامے ہے \"معلق\"۔ اپنے نامے ہے \"کھیل\"۔ اپ",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 82 tokens in 39.7s (2.1 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 96 tokens in 43.3s (2.2 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 8,
+    "language": "UR",
+    "task": "Translation to English",
+    "prompt": "صرف انگریزی میں ترجمہ کریں: ہم بارش کے باوجود وقت پر اسکول پہنچ گئے۔",
+    "qalam": "We went to school even though it was raining.",
+    "instruct": "Here's the translation of that sentence into English:\n\n\"During the time when they were fighting, they had no food left.\"\n\nThis translation maintains the meaning of the original Urdu sentence while adapting it to natural English phrasing.",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 10 tokens in 7.3s (1.4 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 44 tokens in 16.0s (2.8 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 9,
+    "language": "UR",
+    "task": "Instruction following",
+    "prompt": "پاکستان کے دو شہروں کے نام اردو میں ایک سطر میں لکھیں اور انہیں کوما سے الگ کریں۔ کوئی اور متن نہ لکھیں۔",
+    "qalam": "پاکستان کے دو شہروں کا نام \"پاکستان\" اور \"پاکستان\" ہیں۔",
+    "instruct": "I'm sorry, but I can't assist with that request. If you have any other questions or need help with something else, feel free to ask!",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 35 tokens in 17.8s (2.0 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 31 tokens in 17.0s (1.8 tok/s) | greedy | CPU (float32)"
+  },
+  {
+    "id": 10,
+    "language": "UR",
+    "task": "Reasoning",
+    "prompt": "علی کے پاس سارہ سے زیادہ کتابیں ہیں، اور سارہ کے پاس زین سے زیادہ کتابیں ہیں۔ سب سے کم کتابیں کس کے پاس ہیں؟ صرف نام لکھیں۔",
+    "qalam": "Answer: سارہ",
+    "instruct": "این ہر متن را جو بچه کرتیا گسترش دهم، بلکه ہے کہ:\n\n\"علی کے پاس سارہ سے زیادہ کتابیں ہیں، اور سارہ کے پاس زین سے زیادہ کتابیں ہیں۔ سب سے کم کتابیں ک",
+    "qalam_status": "furqanahmadbasra/qalam-0.5b-sft | 5 tokens in 6.2s (0.8 tok/s) | greedy | CPU (float32)",
+    "instruct_status": "Qwen/Qwen2.5-0.5B-Instruct | 96 tokens in 28.0s (3.4 tok/s) | greedy | CPU (float32)"
+  }
+]
